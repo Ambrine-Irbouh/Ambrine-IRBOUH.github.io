@@ -2,319 +2,1441 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ambrine IRBOUH | Portfolio</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<title>Ambrine IRBOUH | Portfolio</title>
 
-        html {
-            scroll-behavior: smooth;
-        }
+<meta name="description" content="Portfolio d'Ambrine IRBOUH, étudiante en Master ISIFAR, Data Science, Statistiques et Finance quantitative.">
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f5f7fb;
-            color: #1e293b;
-            line-height: 1.7;
-        }
+<style>
 
-        header {
-            background: #14243c;
-            color: white;
-            text-align: center;
-            padding: 75px 20px;
-        }
+:root {
+    --navy: #14243c;
+    --blue: #2563eb;
+    --light-blue: #dbeafe;
+    --background: #f5f7fb;
+    --white: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+}
 
-        header h1 {
-            font-size: 45px;
-            margin: 0;
-        }
+* {
+    box-sizing: border-box;
+}
 
-        header p {
-            color: #dbeafe;
-            font-size: 18px;
-        }
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 85px;
+}
 
-        nav {
-            background: #203653;
-            text-align: center;
-            padding: 15px;
-        }
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.7;
+}
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin: 0 15px;
-            display: inline-block;
-        }
+a {
+    transition: 0.2s;
+}
 
-        nav a:hover {
-            color: #93c5fd;
-        }
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--navy);
+    border-bottom: 1px solid #ffffff20;
+}
 
-        section {
-            max-width: 1150px;
-            margin: auto;
-            padding: 45px 25px;
-        }
+.nav-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 14px 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
 
-        h2 {
-            color: #14243c;
-            font-size: 30px;
-            border-bottom: 3px solid #2563eb;
-            padding-bottom: 10px;
-        }
+.logo {
+    color: white;
+    font-size: 25px;
+    font-weight: bold;
+    text-decoration: none;
+}
 
-        .projects {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-            gap: 25px;
-        }
+.nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
 
-        .project {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            border-top: 5px solid #2563eb;
-            box-shadow: 0 4px 15px #0000000d;
-            transition: transform 0.3s;
-            display: flex;
-            flex-direction: column;
-        }
+.nav-links a {
+    color: #dbeafe;
+    text-decoration: none;
+    font-size: 14px;
+}
 
-        .project:hover {
-            transform: translateY(-5px);
-        }
+.nav-links a:hover {
+    color: white;
+}
 
-        .category {
-            color: #2563eb;
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
+.language-button {
+    background: transparent;
+    border: 1px solid #94a3b8;
+    color: white;
+    border-radius: 6px;
+    padding: 7px 12px;
+    cursor: pointer;
+}
 
-        .project h3 {
-            font-size: 22px;
-            line-height: 1.4;
-        }
+header {
+    background: linear-gradient(135deg, #14243c, #203b60);
+    color: white;
+    padding: 90px 25px;
+}
 
-        .tag {
-            display: inline-block;
-            background: #e8efff;
-            color: #1d4ed8;
-            padding: 4px 10px;
-            margin: 3px;
-            border-radius: 15px;
-            font-size: 12px;
-        }
+.hero {
+    max-width: 1150px;
+    margin: auto;
+}
 
-        .button {
-            display: inline-block;
-            background: #2563eb;
-            color: white;
-            text-decoration: none;
-            padding: 10px 17px;
-            margin-top: 12px;
-            border-radius: 6px;
-            text-align: center;
-        }
+.eyebrow {
+    color: #93c5fd;
+    font-size: 13px;
+    letter-spacing: 2px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
 
-        .button:hover {
-            background: #1d4ed8;
-        }
+header h1 {
+    font-size: clamp(42px, 7vw, 72px);
+    line-height: 1.2;
+    margin: 20px 0;
+}
 
-        .links {
-            margin-top: auto;
-            padding-top: 15px;
-        }
+header h2 {
+    color: #bfdbfe;
+    font-size: 25px;
+    font-weight: normal;
+    margin: 15px 0;
+}
 
-        footer {
-            background: #14243c;
-            color: white;
-            text-align: center;
-            padding: 25px;
-        }
+.objective {
+    max-width: 730px;
+    color: #e2e8f0;
+    font-size: 17px;
+    margin: 30px 0;
+    border-left: 3px solid #60a5fa;
+    padding-left: 20px;
+}
 
-        @media (max-width: 600px) {
-            header h1 {
-                font-size: 32px;
-            }
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
 
-            nav a {
-                margin: 5px 10px;
-            }
-        }
-    </style>
+.button {
+    display: inline-block;
+    background: var(--blue);
+    color: white;
+    padding: 11px 20px;
+    text-decoration: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.button:hover {
+    background: #1d4ed8;
+}
+
+.button-outline {
+    background: transparent;
+    border: 1px solid #93c5fd;
+    color: white;
+}
+
+section {
+    max-width: 1150px;
+    margin: auto;
+    padding: 55px 25px;
+}
+
+.section-title {
+    font-size: 32px;
+    color: var(--navy);
+    margin-top: 0;
+    margin-bottom: 25px;
+}
+
+.section-title::after {
+    content: "";
+    display: block;
+    width: 65px;
+    height: 4px;
+    background: var(--blue);
+    margin-top: 10px;
+    border-radius: 4px;
+}
+
+.section-description {
+    color: var(--muted);
+    margin-bottom: 30px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+}
+
+.skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.skill-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 23px;
+}
+
+.skill-card h3 {
+    color: var(--navy);
+    margin-top: 0;
+}
+
+.tag {
+    display: inline-block;
+    color: #1d4ed8;
+    background: #e8efff;
+    border-radius: 20px;
+    padding: 5px 12px;
+    margin: 3px;
+    font-size: 12px;
+}
+
+.projects {
+    display: grid;
+    gap: 25px;
+}
+
+.project {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--blue);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px #14243c08;
+}
+
+.category {
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.project h3 {
+    color: var(--navy);
+    font-size: 25px;
+    margin: 10px 0;
+}
+
+.project-context {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.metric {
+    padding: 18px;
+    border-radius: 8px;
+    background: #eff6ff;
+}
+
+.metric strong {
+    display: block;
+    color: var(--blue);
+    font-size: 28px;
+}
+
+.metric span {
+    display: block;
+    color: #475569;
+    font-size: 13px;
+}
+
+.project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.timeline {
+    border-left: 3px solid #bfdbfe;
+    padding-left: 25px;
+}
+
+.timeline-item {
+    position: relative;
+    background: white;
+    border: 1px solid var(--border);
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+}
+
+.timeline-item::before {
+    content: "";
+    width: 13px;
+    height: 13px;
+    position: absolute;
+    left: -34px;
+    top: 27px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 3px solid var(--background);
+}
+
+.date {
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.timeline-item h3 {
+    margin: 8px 0;
+    color: var(--navy);
+}
+
+.timeline-item p {
+    margin: 8px 0;
+}
+
+.languages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.contact {
+    background: var(--navy);
+    color: white;
+    padding: 60px 25px;
+    text-align: center;
+}
+
+.contact h2 {
+    font-size: 32px;
+    margin-top: 0;
+}
+
+.contact p {
+    color: #dbeafe;
+}
+
+.contact a {
+    color: white;
+}
+
+.contact .buttons {
+    justify-content: center;
+}
+
+footer {
+    background: #0e192c;
+    color: #94a3b8;
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+
+    .nav-container {
+        justify-content: center;
+    }
+
+    .nav-links {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .nav-links a {
+        font-size: 12px;
+    }
+
+    header {
+        padding: 55px 22px;
+    }
+
+    header h2 {
+        font-size: 20px;
+    }
+
+    section {
+        padding: 35px 20px;
+    }
+
+    .project {
+        padding: 22px;
+    }
+
+    .section-title {
+        font-size: 26px;
+    }
+}
+
+</style>
 </head>
 
 <body>
 
-<header>
-    <h1>Ambrine IRBOUH</h1>
-    <p>Étudiante en Master 2 ISIFAR</p>
-    <p>Statistiques | Data Science | Finance quantitative</p>
-
-    <p style="border: 1px solid #64748b; 
-              border-radius: 8px; 
-              padding: 15px; 
-              max-width: 650px; 
-              margin: 20px auto;">
-       À la recherche d'un stage de 4 à 6 mois en science des données ou en statistiques dans le domaine de la finance, 
-       à partir de fin mars / début avril 2027.
-    </p>
-
-    <a class="button" href="#projets">Découvrir mes projets</a>
-    <a class="button" href="CV_Ambrine_IRBOUH.pdf" download>Télécharger mon CV</a>
-</header>
+<!-- MENU -->
 
 <nav>
-    <a href="#presentation">À propos</a>
-    <a href="#competences">Compétences</a>
-    <a href="#projets">Mes projets</a>
+    <div class="nav-container">
+
+        <a href="#accueil" class="logo">AI.</a>
+
+        <div class="nav-links">
+
+            <a href="#accueil"
+               data-fr="Accueil"
+               data-en="Home">Accueil</a>
+
+            <a href="#presentation"
+               data-fr="À propos"
+               data-en="About">À propos</a>
+
+            <a href="#projets"
+               data-fr="Projets"
+               data-en="Projects">Projets</a>
+
+            <a href="#competences"
+               data-fr="Compétences"
+               data-en="Skills">Compétences</a>
+
+            <a href="#formation"
+               data-fr="Formation"
+               data-en="Education">Formation</a>
+
+            <a href="#experiences"
+               data-fr="Expériences"
+               data-en="Experience">Expériences</a>
+
+            <a href="#contact">Contact</a>
+
+            <button type="button"
+                    class="language-button"
+                    id="languageButton"
+                    onclick="changeLanguage()">
+                EN
+            </button>
+
+        </div>
+    </div>
 </nav>
 
+
+<!-- ACCUEIL -->
+
+<header id="accueil">
+    <div class="hero">
+
+        <div class="eyebrow">
+            Master 2 ISIFAR — Université Paris Cité
+        </div>
+
+        <h1>Ambrine IRBOUH</h1>
+
+        <h2 data-fr="Data Science, Statistiques et Finance quantitative"
+            data-en="Data Science, Statistics and Quantitative Finance">
+            Data Science, Statistiques et Finance quantitative
+        </h2>
+
+        <p class="objective"
+           data-fr="À la recherche d'un stage de 4 à 6 mois en science des données ou en statistiques dans le domaine de la finance, à partir de fin mars / début avril 2027."
+           data-en="Seeking a 4 to 6-month internship in data science or statistics within the financial sector, starting in late March or early April 2027.">
+            À la recherche d'un stage de 4 à 6 mois en science
+            des données ou en statistiques dans le domaine de la
+            finance, à partir de fin mars / début avril 2027.
+        </p>
+
+        <div class="buttons">
+
+            <a class="button"
+               href="#projets"
+               data-fr="Découvrir mes projets"
+               data-en="Explore my projects">
+                Découvrir mes projets
+            </a>
+
+            <a class="button button-outline"
+               href="CV_Ambrine_IRBOUH.pdf"
+               download
+               data-fr="Télécharger mon CV"
+               data-en="Download my CV">
+                Télécharger mon CV
+            </a>
+
+        </div>
+    </div>
+</header>
+
+
+<!-- PRESENTATION -->
+
 <section id="presentation">
-    <h2>À propos de moi</h2>
 
-    <p>
-        Étudiante en Master ISIFAR à l'Université Paris Cité,
-        je m'intéresse aux statistiques, à l'analyse de données,
-        à la modélisation mathématique et à la finance quantitative.
-    </p>
+    <h2 class="section-title"
+        data-fr="À propos de moi"
+        data-en="About me">
+        À propos de moi
+    </h2>
 
-    <p>
-        Ce portfolio présente les projets universitaires que
-        j'ai réalisés au cours de ma formation, ainsi que les
-        méthodes et les outils mobilisés.
-    </p>
+    <div class="panel">
+
+        <p data-fr="Je suis étudiante en deuxième année de Master Mathématiques appliquées, parcours ISIFAR (Ingénierie Statistique et Informatique de la Finance, de l'Assurance et du Risque), à l'Université Paris Cité."
+           data-en="I am a second-year Master's student in Applied Mathematics, specialising in Statistical and Computer Engineering for Finance, Insurance and Risk (ISIFAR), at Université Paris Cité.">
+
+            Je suis étudiante en deuxième année de Master
+            Mathématiques appliquées, parcours ISIFAR
+            (Ingénierie Statistique et Informatique de la Finance,
+            de l'Assurance et du Risque), à l'Université Paris Cité.
+
+        </p>
+
+        <p data-fr="Je m'intéresse à l'analyse de données, à l'apprentissage statistique, aux probabilités et à la modélisation mathématique, notamment dans le domaine de la finance."
+           data-en="My interests include data analysis, statistical learning, probability and mathematical modelling, particularly in finance.">
+
+            Je m'intéresse à l'analyse de données, à
+            l'apprentissage statistique, aux probabilités
+            et à la modélisation mathématique, notamment
+            dans le domaine de la finance.
+
+        </p>
+
+        <p data-fr="Mes projets universitaires m'ont permis de mettre en pratique ces connaissances à travers l'utilisation de R et Python, l'étude de modèles statistiques et l'analyse de données réelles et simulées."
+           data-en="My academic projects have allowed me to apply this knowledge through R and Python, statistical modelling, and the analysis of real and simulated data.">
+
+            Mes projets universitaires m'ont permis de mettre
+            en pratique ces connaissances à travers
+            l'utilisation de R et Python, l'étude de modèles
+            statistiques et l'analyse de données réelles
+            et simulées.
+
+        </p>
+
+    </div>
 </section>
 
-<section id="competences">
-    <h2>Mes compétences</h2>
 
-    <span class="tag">Python</span>
-    <span class="tag">R</span>
-    <span class="tag">R Markdown</span>
-    <span class="tag">Analyse de données</span>
-    <span class="tag">Statistiques</span>
-    <span class="tag">Probabilités</span>
-    <span class="tag">Machine Learning</span>
-    <span class="tag">Finance quantitative</span>
-    <span class="tag">Modélisation stochastique</span>
-    <span class="tag">Visualisation de données</span>
-</section>
+<!-- PROJETS -->
 
 <section id="projets">
-    <h2>Mes projets universitaires</h2>
+
+    <h2 class="section-title"
+        data-fr="Mes projets universitaires"
+        data-en="Academic projects">
+        Mes projets universitaires
+    </h2>
+
+    <p class="section-description"
+       data-fr="Une sélection de projets réalisés au cours de mon Master ISIFAR, en apprentissage statistique, finance quantitative et analyse de données."
+       data-en="A selection of projects completed during my ISIFAR Master's degree in statistical learning, quantitative finance and data analysis.">
+
+        Une sélection de projets réalisés au cours de mon
+        Master ISIFAR, en apprentissage statistique,
+        finance quantitative et analyse de données.
+
+    </p>
 
     <div class="projects">
 
-        <article class="project">
-            <span class="category">Finance quantitative</span>
 
-            <h3>Interest Rate and Term Structure Modeling</h3>
-
-            <p>
-                Étude de la modélisation des taux d'intérêt
-                en temps discret et de la valorisation
-                des produits dérivés de taux.
-            </p>
-
-            <p>
-                Construction d'un modèle forward multinomial
-                et valorisation d'un caplet par récurrence arrière.
-            </p>
-
-            <div>
-                <span class="tag">Python</span>
-                <span class="tag">Pricing</span>
-                <span class="tag">Modèles stochastiques</span>
-            </div>
-
-            <div class="links">
-                <a class="button" href="taux-interet.pdf" target="_blank" rel="noopener">
-                    Consulter le rapport PDF
-                </a>
-            </div>
-        </article>
+        <!-- PROJET DBSCAN -->
 
         <article class="project">
-            <span class="category">Data Analysis</span>
 
-            <h3>Michael Jordan vs LeBron James</h3>
-
-            <p>
-                Analyse statistique comparative des performances
-                de Michael Jordan et LeBron James à partir
-                de données sportives.
-            </p>
-
-            <p>
-                Exploration, visualisation et interprétation
-                statistique des données avec R.
-            </p>
-
-            <div>
-                <span class="tag">R</span>
-                <span class="tag">R Markdown</span>
-                <span class="tag">Statistiques</span>
+            <div class="category">
+                01 — Machine Learning
             </div>
 
-            <div class="links">
-                <a class="button" href="NBA.html" target="_blank" rel="noopener">
-                    Consulter l'analyse
-                </a>
+            <h3 data-fr="DBSCAN : clustering par densité"
+                data-en="DBSCAN: Density-based clustering">
+                DBSCAN : clustering par densité
+            </h3>
 
-               <a class="button" href="https://github.com/Ambrine-Irbouh/Ambrine-IRBOUH.github.io/raw/refs/heads/main/NBA.Rmd" target="_blank" rel="noopener">
-                    Télécharger le code source
-                </a>
-            </div>
-        </article>
+            <p class="project-context"
+               data-fr="Master 2 ISIFAR — Novembre 2026 — Projet collectif"
+               data-en="Second-year Master's project — November 2026 — Group project">
 
-        <article class="project">
-            <span class="category">Machine Learning</span>
+                Master 2 ISIFAR — Novembre 2026 — Projet collectif
 
-            <h3>DBSCAN : clustering par densité</h3>
-
-            <p>
-                Étude comparative de DBSCAN, k-means, CLARANS
-                et des mélanges gaussiens sur des données
-                simulées et des données réelles.
             </p>
 
-            <p>
-                Sur une base simulée de 5 000 points,
-                DBSCAN obtient un indice de Rand ajusté
-                de 0,943. Une application aux données Pokémon Go
-                complète l'étude.
+            <p data-fr="Étude comparative de DBSCAN, k-means, CLARANS et des mélanges gaussiens afin d'évaluer les avantages et les limites du clustering par densité."
+               data-en="Comparative study of DBSCAN, k-means, CLARANS and Gaussian mixture models to assess the strengths and limitations of density-based clustering.">
+
+                Étude comparative de DBSCAN, k-means,
+                CLARANS et des mélanges gaussiens afin
+                d'évaluer les avantages et les limites
+                du clustering par densité.
+
+            </p>
+
+            <div class="metrics">
+
+                <div class="metric">
+                    <strong>5 000</strong>
+                    <span data-fr="Points simulés"
+                          data-en="Simulated data points">
+                        Points simulés
+                    </span>
+                </div>
+
+                <div class="metric">
+                    <strong>0,943</strong>
+                    <span data-fr="Indice de Rand ajusté sur données simulées"
+                          data-en="Adjusted Rand Index on simulated data">
+                        Indice de Rand ajusté sur données simulées
+                    </span>
+                </div>
+
+                <div class="metric">
+                    <strong>4 351</strong>
+                    <span data-fr="Lieux géolocalisés analysés"
+                          data-en="Geolocated sites analysed">
+                        Lieux géolocalisés analysés
+                    </span>
+                </div>
+
+            </div>
+
+            <p data-fr="Comparaison des performances sur une base simulée, analyse de sensibilité aux paramètres Eps et MinPts, puis application aux données Pokémon Go de Prague. DBSCAN obtient un ARI de 0,943 sur la base simulée, contre 0,481 à 0,734 pour les autres méthodes étudiées."
+               data-en="Performance comparison on simulated data, sensitivity analysis of Eps and MinPts, and application to Pokémon Go data from Prague. DBSCAN achieved an ARI of 0.943 on the simulated dataset, compared with 0.481 to 0.734 for the other methods.">
+
+                Comparaison des performances sur une base simulée,
+                analyse de sensibilité aux paramètres Eps et
+                MinPts, puis application aux données Pokémon Go
+                de Prague. DBSCAN obtient un ARI de 0,943 sur
+                la base simulée, contre 0,481 à 0,734 pour
+                les autres méthodes étudiées.
+
             </p>
 
             <div>
                 <span class="tag">R</span>
                 <span class="tag">DBSCAN</span>
-                <span class="tag">Clustering</span>
-                <span class="tag">Apprentissage non supervisé</span>
+                <span class="tag">mclust</span>
+                <span class="tag">ggplot2</span>
+                <span class="tag">CLARANS</span>
+                <span class="tag">K-means</span>
             </div>
 
-            <div class="links">
-                <a class="button" href="DBSCAN.pdf" target="_blank" rel="noopener">
+            <div class="project-links">
+
+                <a class="button"
+                   href="DBSCAN.pdf"
+                   target="_blank"
+                   rel="noopener"
+                   data-fr="Consulter le rapport PDF"
+                   data-en="Read the PDF report">
+
                     Consulter le rapport PDF
+
                 </a>
+
+            </div>
+        </article>
+
+
+        <!-- PROJET FINANCE -->
+
+        <article class="project">
+
+            <div class="category"
+                 data-fr="02 — Finance quantitative"
+                 data-en="02 — Quantitative Finance">
+
+                02 — Finance quantitative
+
+            </div>
+
+            <h3>Interest Rate and Term Structure Modeling</h3>
+
+            <p class="project-context"
+               data-fr="Master 1 ISIFAR — Mai 2026 — Projet collectif"
+               data-en="First-year Master's project — May 2026 — Group project">
+
+                Master 1 ISIFAR — Mai 2026 — Projet collectif
+
+            </p>
+
+            <p data-fr="Étude de la modélisation stochastique des taux d'intérêt en temps discret et de son application à la valorisation des produits dérivés de taux."
+               data-en="Study of discrete-time stochastic interest rate modelling and its application to interest rate derivative pricing.">
+
+                Étude de la modélisation stochastique
+                des taux d'intérêt en temps discret et
+                de son application à la valorisation
+                des produits dérivés de taux.
+
+            </p>
+
+            <p data-fr="Construction d'une courbe initiale de taux, implémentation en Python d'un modèle forward multinomial et valorisation d'un caplet par récurrence arrière sous une mesure risque-neutre."
+               data-en="Construction of an initial yield curve, Python implementation of a multinomial forward model and caplet pricing through backward induction under a risk-neutral measure.">
+
+                Construction d'une courbe initiale de taux,
+                implémentation en Python d'un modèle forward
+                multinomial et valorisation d'un caplet
+                par récurrence arrière sous une mesure
+                risque-neutre.
+
+            </p>
+
+            <div class="metrics">
+
+                <div class="metric">
+                    <strong>0,0467</strong>
+                    <span data-fr="Prix du caplet — arbre binomial"
+                          data-en="Caplet price — binomial tree">
+
+                        Prix du caplet — arbre binomial
+
+                    </span>
+                </div>
+
+                <div class="metric">
+                    <strong>0,0857</strong>
+                    <span data-fr="Prix du caplet — arbre à trois états"
+                          data-en="Caplet price — three-state tree">
+
+                        Prix du caplet — arbre à trois états
+
+                    </span>
+                </div>
+
+            </div>
+
+            <p data-fr="Analyse de sensibilité du prix du caplet aux paramètres du modèle et étude théorique des modèles de taux courts, dont Hull-White et CIR. Les résultats numériques reposent sur un exemple simplifié, sans calibration sur des données de marché réelles."
+               data-en="Sensitivity analysis of caplet prices and theoretical study of short-rate models, including Hull-White and CIR. Numerical results are based on a simplified example without calibration to real market data.">
+
+                Analyse de sensibilité du prix du caplet aux
+                paramètres du modèle et étude théorique
+                des modèles de taux courts, dont Hull-White
+                et CIR. Les résultats numériques reposent
+                sur un exemple simplifié, sans calibration
+                sur des données de marché réelles.
+
+            </p>
+
+            <div>
+                <span class="tag">Python</span>
+                <span class="tag">Pricing</span>
+                <span class="tag">Hull-White</span>
+                <span class="tag">CIR</span>
+                <span class="tag">Backward induction</span>
+            </div>
+
+            <div class="project-links">
+
+                <a class="button"
+                   href="taux-interet.pdf"
+                   target="_blank"
+                   rel="noopener"
+                   data-fr="Consulter le rapport PDF"
+                   data-en="Read the PDF report">
+
+                    Consulter le rapport PDF
+
+                </a>
+
+            </div>
+        </article>
+
+
+        <!-- PROJET NBA -->
+
+        <article class="project">
+
+            <div class="category">
+                03 — Data Analysis
+            </div>
+
+            <h3>Michael Jordan vs LeBron James</h3>
+
+            <p class="project-context"
+               data-fr="Master 1 ISIFAR — Projet en binôme"
+               data-en="First-year Master's project — Pair project">
+
+                Master 1 ISIFAR — Projet en binôme
+
+            </p>
+
+            <p data-fr="Analyse statistique comparative des performances de Michael Jordan et LeBron James à partir de données sportives issues de Kaggle."
+               data-en="Comparative statistical analysis of Michael Jordan and LeBron James using sports data from Kaggle.">
+
+                Analyse statistique comparative des performances
+                de Michael Jordan et LeBron James à partir
+                de données sportives issues de Kaggle.
+
+            </p>
+
+            <div class="metrics">
+
+                <div class="metric">
+                    <strong>2 700+</strong>
+                    <span data-fr="Observations analysées"
+                          data-en="Observations analysed">
+
+                        Observations analysées
+
+                    </span>
+                </div>
+
+            </div>
+
+            <p data-fr="Préparation des données, traitement des valeurs manquantes, analyse descriptive multivariée, régressions linéaires simples et multiples, analyse en composantes principales (ACP), k-means et classification ascendante hiérarchique."
+               data-en="Data preparation, missing value handling, multivariate descriptive analysis, simple and multiple linear regression, principal component analysis (PCA), k-means and hierarchical clustering.">
+
+                Préparation des données, traitement des valeurs
+                manquantes, analyse descriptive multivariée,
+                régressions linéaires simples et multiples,
+                analyse en composantes principales (ACP),
+                k-means et classification ascendante hiérarchique.
+
+            </p>
+
+            <div>
+                <span class="tag">R</span>
+                <span class="tag">R Markdown</span>
+                <span class="tag">ggplot2</span>
+                <span class="tag">FactoMineR</span>
+                <span class="tag">PCA</span>
+                <span class="tag">K-means</span>
+            </div>
+
+            <div class="project-links">
+
+                <a class="button"
+                   href="NBA.html"
+                   target="_blank"
+                   rel="noopener"
+                   data-fr="Consulter l'analyse"
+                   data-en="View the analysis">
+
+                    Consulter l'analyse
+
+                </a>
+
+                <a class="button"
+                   href="https://github.com/Ambrine-Irbouh/Ambrine-IRBOUH.github.io/raw/refs/heads/main/NBA.Rmd"
+                   target="_blank"
+                   rel="noopener"
+                   data-fr="Télécharger le code source"
+                   data-en="Download the source code">
+
+                    Télécharger le code source
+
+                </a>
+
             </div>
         </article>
 
     </div>
 </section>
 
+
+<!-- COMPETENCES -->
+
+<section id="competences">
+
+    <h2 class="section-title"
+        data-fr="Mes compétences"
+        data-en="My skills">
+
+        Mes compétences
+
+    </h2>
+
+    <div class="skills-grid">
+
+        <div class="skill-card">
+
+            <h3 data-fr="Programmation"
+                data-en="Programming">
+
+                Programmation
+
+            </h3>
+
+            <span class="tag">Python</span>
+            <span class="tag">R</span>
+            <span class="tag">SQL</span>
+            <span class="tag">C++</span>
+            <span class="tag">R Markdown</span>
+
+        </div>
+
+        <div class="skill-card">
+
+            <h3 data-fr="Statistiques et Data Science"
+                data-en="Statistics and Data Science">
+
+                Statistiques et Data Science
+
+            </h3>
+
+            <span class="tag"
+                  data-fr="Analyse exploratoire"
+                  data-en="Exploratory analysis">
+                Analyse exploratoire
+            </span>
+
+            <span class="tag"
+                  data-fr="Régression linéaire"
+                  data-en="Linear regression">
+                Régression linéaire
+            </span>
+
+            <span class="tag">DBSCAN</span>
+            <span class="tag">K-means</span>
+            <span class="tag">GMM</span>
+
+            <span class="tag"
+                  data-fr="ACP"
+                  data-en="PCA">ACP</span>
+
+            <span class="tag"
+                  data-fr="Classification hiérarchique"
+                  data-en="Hierarchical clustering">
+                Classification hiérarchique
+            </span>
+
+        </div>
+
+        <div class="skill-card">
+
+            <h3 data-fr="Mathématiques et Finance"
+                data-en="Mathematics and Finance">
+
+                Mathématiques et Finance
+
+            </h3>
+
+            <span class="tag"
+                  data-fr="Probabilités"
+                  data-en="Probability">Probabilités</span>
+
+            <span class="tag"
+                  data-fr="Processus stochastiques"
+                  data-en="Stochastic processes">
+                Processus stochastiques
+            </span>
+
+            <span class="tag"
+                  data-fr="Actuariat"
+                  data-en="Actuarial science">
+                Actuariat
+            </span>
+
+            <span class="tag"
+                  data-fr="Mathématiques financières"
+                  data-en="Financial mathematics">
+                Mathématiques financières
+            </span>
+
+            <span class="tag">Pricing</span>
+
+            <span class="tag"
+                  data-fr="Modélisation des taux"
+                  data-en="Interest rate modelling">
+                Modélisation des taux
+            </span>
+
+        </div>
+
+        <div class="skill-card">
+
+            <h3 data-fr="Outils et visualisation"
+                data-en="Tools and visualisation">
+
+                Outils et visualisation
+
+            </h3>
+
+            <span class="tag">RStudio</span>
+            <span class="tag">ggplot2</span>
+            <span class="tag">FactoMineR</span>
+            <span class="tag">mclust</span>
+            <span class="tag">Microsoft Office</span>
+            <span class="tag">Canva</span>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- FORMATION -->
+
+<section id="formation">
+
+    <h2 class="section-title"
+        data-fr="Mon parcours universitaire"
+        data-en="Education">
+
+        Mon parcours universitaire
+
+    </h2>
+
+    <div class="timeline">
+
+        <div class="timeline-item">
+
+            <span class="date">2025 — 2027</span>
+
+            <h3 data-fr="Master Mathématiques appliquées — ISIFAR"
+                data-en="Master's degree in Applied Mathematics — ISIFAR">
+
+                Master Mathématiques appliquées — ISIFAR
+
+            </h3>
+
+            <strong>Université Paris Cité</strong>
+
+            <p data-fr="Probabilités, statistiques, actuariat, mathématiques financières, mathématiques de l'assurance, programmation Python et C++, bases de données."
+               data-en="Probability, statistics, actuarial science, financial mathematics, insurance mathematics, Python and C++ programming, and databases.">
+
+                Probabilités, statistiques, actuariat,
+                mathématiques financières, mathématiques
+                de l'assurance, programmation Python et C++,
+                bases de données.
+
+            </p>
+
+        </div>
+
+        <div class="timeline-item">
+
+            <span class="date">2022 — 2025</span>
+
+            <h3 data-fr="Licence MIASHS — Mention Bien"
+                data-en="Bachelor's degree in Mathematics and Computer Science Applied to Social Sciences — Honours">
+
+                Licence MIASHS — Mention Bien
+
+            </h3>
+
+            <strong>Université Paris Cité</strong>
+
+            <p data-fr="Mathématiques, informatique, statistiques, probabilités, bases de données, microéconomie et macroéconomie."
+               data-en="Mathematics, computer science, statistics, probability, databases, microeconomics and macroeconomics.">
+
+                Mathématiques, informatique, statistiques,
+                probabilités, bases de données,
+                microéconomie et macroéconomie.
+
+            </p>
+
+        </div>
+
+        <div class="timeline-item">
+
+            <span class="date">2021 — 2022</span>
+
+            <h3 data-fr="Classe préparatoire aux grandes écoles — MPSI"
+                data-en="Preparatory class in Mathematics, Physics and Engineering Sciences">
+
+                Classe préparatoire aux grandes écoles — MPSI
+
+            </h3>
+
+            <p>Lycée Albert Schweitzer — Le Raincy</p>
+
+        </div>
+
+        <div class="timeline-item">
+
+            <span class="date">2018 — 2021</span>
+
+            <h3 data-fr="Baccalauréat — Mention Bien"
+                data-en="French Baccalaureate — Honours">
+
+                Baccalauréat — Mention Bien
+
+            </h3>
+
+            <p>Lycée Jean Renoir — Bondy</p>
+
+            <p data-fr="Spécialités mathématiques et physique-chimie. Options mathématiques expertes et européenne."
+               data-en="Specialisations in mathematics, physics and chemistry. Advanced mathematics and European section options.">
+
+                Spécialités mathématiques et physique-chimie.
+                Options mathématiques expertes et européenne.
+
+            </p>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- EXPERIENCES -->
+
+<section id="experiences">
+
+    <h2 class="section-title"
+        data-fr="Mes expériences professionnelles"
+        data-en="Professional experience">
+
+        Mes expériences professionnelles
+
+    </h2>
+
+    <div class="timeline">
+
+        <div class="timeline-item">
+
+            <span class="date"
+                  data-fr="Septembre 2026 — Aujourd'hui"
+                  data-en="September 2026 — Present">
+
+                Septembre 2026 — Aujourd'hui
+
+            </span>
+
+            <h3 data-fr="Aide aux devoirs"
+                data-en="Homework tutor">
+
+                Aide aux devoirs
+
+            </h3>
+
+            <strong>Ville de Noisy-le-Sec</strong>
+
+            <p data-fr="Accompagnement d'élèves du CP au CM2 dans leurs devoirs et adaptation des explications à leur niveau de compréhension."
+               data-en="Supporting primary school pupils with homework and adapting explanations to their individual learning needs.">
+
+                Accompagnement d'élèves du CP au CM2
+                dans leurs devoirs et adaptation des
+                explications à leur niveau de compréhension.
+
+            </p>
+
+        </div>
+
+        <div class="timeline-item">
+
+            <span class="date"
+                  data-fr="Juillet 2024 — Aujourd'hui"
+                  data-en="July 2024 — Present">
+
+                Juillet 2024 — Aujourd'hui
+
+            </span>
+
+            <h3 data-fr="Employée de marché"
+                data-en="Market sales assistant">
+
+                Employée de marché
+
+            </h3>
+
+            <p data-fr="Vente, conseil client, gestion de caisse, présentation des produits et organisation logistique du stand."
+               data-en="Sales, customer service, cash handling, product display and logistical organisation of the market stall.">
+
+                Vente, conseil client, gestion de caisse,
+                présentation des produits et organisation
+                logistique du stand.
+
+            </p>
+
+        </div>
+
+        <div class="timeline-item">
+
+            <span class="date"
+                  data-fr="Mars 2025"
+                  data-en="March 2025">Mars 2025</span>
+
+            <h3 data-fr="Vacataire"
+                data-en="Temporary staff member">
+
+                Vacataire
+
+            </h3>
+
+            <strong>Mairie de Paris</strong>
+
+            <p data-fr="Participation à l'organisation d'un événement de sensibilisation à la mobilité durable destiné aux enfants."
+               data-en="Assisting with the organisation of a sustainable mobility awareness event for children.">
+
+                Participation à l'organisation d'un
+                événement de sensibilisation à la mobilité
+                durable destiné aux enfants.
+
+            </p>
+
+        </div>
+
+        <div class="timeline-item">
+
+            <span class="date"
+                  data-fr="Septembre 2023 — Juin 2024"
+                  data-en="September 2023 — June 2024">
+
+                Septembre 2023 — Juin 2024
+
+            </span>
+
+            <h3 data-fr="Éducatrice sportive — Football féminin"
+                data-en="Girls' football coach">
+
+                Éducatrice sportive — Football féminin
+
+            </h3>
+
+            <strong>Club de football de Livry-Gargan</strong>
+
+            <p data-fr="Encadrement et animation des entraînements d'une équipe de filles âgées de 9 à 11 ans."
+               data-en="Coaching and leading training sessions for a team of girls aged 9 to 11.">
+
+                Encadrement et animation des entraînements
+                d'une équipe de filles âgées de 9 à 11 ans.
+
+            </p>
+
+        </div>
+
+        <div class="timeline-item">
+
+            <span class="date"
+                  data-fr="Étés 2022 et 2023"
+                  data-en="Summers 2022 and 2023">
+
+                Étés 2022 et 2023
+
+            </span>
+
+            <h3 data-fr="Opératrice de restauration"
+                data-en="Food service assistant">
+
+                Opératrice de restauration
+
+            </h3>
+
+            <strong>Parc Astérix</strong>
+
+            <p data-fr="Préparation et service des repas, accueil des visiteurs et maintien d'un environnement propre et convivial."
+               data-en="Preparing and serving meals, welcoming visitors and maintaining a clean and friendly environment.">
+
+                Préparation et service des repas, accueil
+                des visiteurs et maintien d'un environnement
+                propre et convivial.
+
+            </p>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- LANGUES ET CENTRES D'INTERET -->
+
+<section id="langues">
+
+    <h2 class="section-title"
+        data-fr="Langues et centres d'intérêt"
+        data-en="Languages and interests">
+
+        Langues et centres d'intérêt
+
+    </h2>
+
+    <div class="languages-grid">
+
+        <div class="panel">
+
+            <h3 data-fr="Langues"
+                data-en="Languages">Langues</h3>
+
+            <p data-fr="Français — Langue maternelle"
+               data-en="French — Native">
+
+                Français — Langue maternelle
+
+            </p>
+
+            <p data-fr="Anglais — Niveau intermédiaire"
+               data-en="English — Intermediate">
+
+                Anglais — Niveau intermédiaire
+
+            </p>
+
+        </div>
+
+        <div class="panel">
+
+            <h3 data-fr="Centres d'intérêt"
+                data-en="Interests">
+
+                Centres d'intérêt
+
+            </h3>
+
+            <span class="tag">Piano</span>
+
+            <span class="tag"
+                  data-fr="Football"
+                  data-en="Football">Football</span>
+
+            <span class="tag"
+                  data-fr="Natation"
+                  data-en="Swimming">Natation</span>
+
+            <span class="tag">Tennis</span>
+
+            <span class="tag"
+                  data-fr="Lecture"
+                  data-en="Reading">Lecture</span>
+
+            <span class="tag"
+                  data-fr="Voyages"
+                  data-en="Travel">Voyages</span>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- CONTACT -->
+
+<div class="contact" id="contact">
+
+    <h2 data-fr="Me contacter"
+        data-en="Contact me">
+
+        Me contacter
+
+    </h2>
+
+    <p data-fr="Vous souhaitez échanger au sujet d'une opportunité de stage ou de mes projets ?"
+       data-en="Would you like to discuss an internship opportunity or my projects?">
+
+        Vous souhaitez échanger au sujet d'une
+        opportunité de stage ou de mes projets ?
+
+    </p>
+
+    <p>
+        <a href="mailto:Ambrine.ir@gmail.com">
+            Ambrine.ir@gmail.com
+        </a>
+    </p>
+
+    <div class="buttons">
+
+        <a class="button"
+           href="mailto:Ambrine.ir@gmail.com"
+           data-fr="M'envoyer un mail"
+           data-en="Send me an email">
+
+            M'envoyer un mail
+
+        </a>
+
+        <a class="button button-outline"
+           href="https://github.com/Ambrine-Irbouh"
+           target="_blank"
+           rel="noopener">
+
+            GitHub
+
+        </a>
+
+        <a class="button button-outline"
+           href="CV_Ambrine_IRBOUH.pdf"
+           download
+           data-fr="Télécharger mon CV"
+           data-en="Download my CV">
+
+            Télécharger mon CV
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- PIED DE PAGE -->
+
 <footer>
-    <p>© 2026 Ambrine IRBOUH — Portfolio professionnel</p>
+
+    <span data-fr="© 2026 Ambrine IRBOUH — Portfolio professionnel"
+          data-en="© 2026 Ambrine IRBOUH — Professional portfolio">
+
+        © 2026 Ambrine IRBOUH — Portfolio professionnel
+
+    </span>
+
 </footer>
+
+
+<!-- TRADUCTION FRANCAIS / ANGLAIS -->
+
+<script>
+
+let currentLanguage = "fr";
+
+function changeLanguage() {
+
+    currentLanguage =
+        currentLanguage === "fr" ? "en" : "fr";
+
+    document.documentElement.lang = currentLanguage;
+
+    document.querySelectorAll("[data-fr][data-en]")
+        .forEach(function(element) {
+
+            element.textContent =
+                element.getAttribute("data-" + currentLanguage);
+
+        });
+
+    document.getElementById("languageButton")
+        .textContent =
+            currentLanguage === "fr" ? "EN" : "FR";
+
+}
+
+</script>
 
 </body>
 </html>
