@@ -1,0 +1,3285 @@
+---
+title: "Projet Analyse des données: Michael Jordan vs LeBron James"
+author: "Ambrine Irbouh et Juliette Picard"
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_float: true
+    number_sections: true
+    theme: cosmo
+  pdf_document:
+    latex_engine: xelatex
+    toc: true
+    number_sections: true
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, message=FALSE, warning=FALSE, results='hide'}
+# Importation des différents packages:
+
+if (!require("pacman")) install.packages("pacman", repos = "https://cloud.r-project.org")
+library(pacman)
+# Installation et chargement du package pacman. Cela nous permet d'installer et de charger automatiquement tout les packages que l'on va utiliser.
+
+p_load(tidyverse,knitr,shiny,vtable, moments, lsr, dplyr, e1071, factoextra, FactoMineR, patchwork,ggplot2, reshape2, GGally, ggstats, FactoMineR, factoextra, ggdendro)
+#La fonction pacman nous permet de charger tout les packages necessaires à notre analyse.
+```
+
+[![Source: The
+medium](images/0*ipOqI_5k5Mnczgxs.jpg)](https://medium.com/web-mining-is688-spring-2021/lebron-james-vs-michael-jordan-the-great-debate-4ade865ede7b)
+
+
+
+```{r echo=FALSE, fig.align="center", out.width="75%"}
+knitr::include_graphics("images/clipboard-622708681.png")
+
+```
+
+# Choix des données
+
+Le **basketball** occupe aujourd’hui une place centrale dans le paysage
+sportif mondial. Plus qu’un simple jeu, c’est un pilier de culture, de
+cohésion sociale et d’inspiration. À travers les exploits des athlètes
+de haut niveau, des générations entières trouvent des modèles de
+persévérance, de discipline et d’ambition. Voir des joueurs atteindre
+l’excellence nourrit non seulement l’admiration, mais encourage
+également chacun à dépasser ses propres limites, que ce soit dans le
+sport ou dans la vie quotidienne.
+
+Dans ce contexte, l’étude des performances des plus grandes figures du
+basketball devient particulièrement pertinente. Analyser les
+trajectoires et les statistiques des légendes comme **LeBron James** et
+**Michael Jordan** permet d’appréhender plus finement les mécanismes de
+la réussite sportive : **comment évoluent-ils au fil de leur carrière,
+quelles sont leurs forces respectives, et comment leur style de jeu
+influence-t-il leur impact sur le terrain ?** Ces analyses offrent non
+seulement un moyen de comparer deux athlètes emblématiques, souvent
+opposés dans le débat du « Greatest of All Time », mais aussi une
+opportunité de comprendre ce qui définit véritablement la grandeur dans
+le sport professionnel.
+
+Ainsi, ce projet vise à explorer, à travers plusieurs jeux de données,
+comment ces deux icônes ont marqué l’histoire de la NBA et pourquoi
+l’étude de leurs performances reste un sujet de discussion majeur tant
+pour les passionnés de basketball que pour les chercheurs en sciences du
+sport.
+
+```{r, message=FALSE, warning=FALSE}
+# Importation des tableaux de données
+
+jordan_career <- read.csv("jordan_career.csv")
+lebron_career <- read.csv("lebron_career.csv")
+jordan_playoffs <- read.csv("jordan_playoffs.csv")
+lebron_playoffs <- read.csv("lebron_playoffs.csv")
+```
+
+# Description des données
+
+Dans notre jeu de données, nous avons quatres tableaux de données :
+
+-   Les deux premiers regroupent les statistiques de carrière de Michael
+    Jordan et LeBron James, incluant le nombre de matchs joués, les
+    équipes affrontées, ainsi que le nombre de dribbles, de passes,
+    etc., par match. Nous entrerons dans les détails par la suite.
+
+-   Les deux derniers regroupent leurs performances en playoffs, des
+    moments où les enjeux sont les plus élevés.
+
+Il est également important de prendre en compte la différence de
+longévité entre les deux joueurs. Michael Jordan a disputé 15 saisons
+NBA, avec deux interruptions majeures, tandis que LeBron James évolue
+depuis plus de vingt ans au plus haut niveau sans pause significative.
+Cette longévité exceptionnelle explique en partie le nombre plus élevé
+d’observations dans la table de LeBron et influence naturellement les
+tendances statistiques observées. Elle témoigne non seulement de sa
+régularité, mais aussi de sa capacité unique à maintenir un niveau
+d’excellence sur plusieurs générations de jeu et dans des contextes NBA
+très différents. À l’inverse, la carrière plus courte, mais extrêmement
+dense et performante de Jordan renforce l’impact de ses moyennes,
+souvent plus élevées mais sur un volume temporel moindre. Ainsi, la
+comparaison doit tenir compte à la fois de la qualité et de la durée des
+carrières. Rentrons dans le detail et précisons le sens des variables.
+
+## Variables principales
+
+Chaque base contient des indicateurs similaires, tels que :
+
+-   **PTS** : variable quantitative discrète qui représente les points
+    par match,
+
+-   **AST** : variable quantitative discrète qui représente les passes
+    décisives,
+
+-   **TRB** : variable quantitative discrète qui représente les rebonds,
+
+-   **MP** : variables quantitative continue qui représente les minutes
+    joué par les joueurs chaques match,
+
+-   **FG%**, **3P%**, **FT%** : variables quantitatives continues qui
+    représentent les pourcentages de réussite au tir (global, à trois
+    points, et aux lancers francs),
+
+-   **Type**: variable qualitative discrète (nominale) représentent le
+    type de match.
+
+Avant toute analyse, les bases de Jordan et LeBron ont été nettoyées
+puis combinées, incluant uniquement les indicateurs précédents afin de
+facilité nos annalyses. Cela nous permmet de comparer directement leurs
+performances sur des périodes équivalentes, tout en conservant une
+distinction entre carrière et playoffs grâce à une variable qualitative
+supplémentaire (Type = "Career" ou Type = "Playoffs").
+
+```{r}
+# %>% est le pipe du package tidyverse. C'est un opérateur, qui permet de passer l'élément situé à sa gauche comme le premier argument de la fonction située à sa droite. il va être utilisé au cour de ce projet afin de rendre notre code optimal.
+
+#Création du data frame principal:
+
+jordan_career <- jordan_career %>% #on selectionne ce que l'on veut modifier
+  select(pts,ast,trb,fgp,threep,ftp,mp ) #on selectionne toute les colonnes que l'on veut concerver.
+
+#On repète l'opération: 
+lebron_career <- lebron_career %>%
+  select(pts,ast,trb,fgp,threep,ftp,mp )
+
+jordan_playoffs <- jordan_playoffs %>%
+  select(pts,ast,trb,fgp,threep,ftp,mp )
+
+lebron_playoffs <- lebron_playoffs %>%
+  select(pts,ast,trb,fgp,threep,ftp,mp )
+
+#Pour clarifier, fgp correspond au pourentage de reussite au tir global, threep au pourcentage de reussite au tir à trois points et ftp du pourcentage de reussite de alncer franc.
+
+#Ajout du type: carrière ou playoffs avant la fusion:
+jordan_career$Type <- "Carrière"
+lebron_career$Type <- "Carrière"
+
+jordan_playoffs$Type <- "Playoffs"
+lebron_playoffs$Type <- "Playoffs"
+
+#Fusion:
+
+jordan_all <- bind_rows(jordan_career,jordan_playoffs)
+lebron_all <- bind_rows(lebron_career,lebron_playoffs)
+```
+
+Nous avons trouvé ce jeu de données sur le site Kaggle:
+(<https://www.kaggle.com/datasets/edgarhuichen/nba-players-career-game-log>)
+
+Source exacte: nba-reference.com
+
+```{r}
+dim(jordan_all)
+# Cela permet de retourner le nombre de lignes et de colonnes de la table sur Jordan.
+dim(lebron_all)
+# Cela permet de retourner le nombre de lignes et de colonnes de la table sur Lebron.
+
+cat("Le nombre de valeur nul dans le tableau Jordan est de : ",sum(is.na(jordan_all)),".")
+cat("Le nombre de valeur nul dans le tableau Lebron est de : ",sum(is.na(lebron_all)),".")
+# La fonction cat() nous permet d'afficher nos résultats en les concaténant à une phrase.
+```
+
+Ainsi, pour la table Jordan, nous disposons de **1 251**
+**observations** réparties sur **8 variables**. La table LeBron, quant à
+elle, contient **1 525 observations**, également sur les mêmes **8
+variables**. Par ailleurs, on observe la présence de nombreuses valeurs
+manquantes. Un aperçu de nos deux tables va nous permettre de mieux les
+interpréter.
+
+::: {style="text-align: center; font-size: 24px;"}
+Statistiques de Jordan
+:::
+
+```{r}
+glimpse(jordan_all)
+#La fonction glimpse() du package dplyr,permet de visualiser de manière claire le contenu d'un jeu de données.
+```
+
+::: {style="text-align: center; font-size: 24px;"}
+Statistiques de Lebron
+:::
+
+```{r}
+glimpse(lebron_all)
+```
+
+On remarque qu’il y a **beaucoup de NA** dans la colonne correspondant
+au pourcentage de réussite aux tirs à trois points. Surtout dans la
+table concernant Jordan. Cela est dû au fait que le joueur n’a tout
+simplement pas tenté de tir à trois points. C’est très différent d’un 0,
+qui indiquerait que Jordan a tenté, mais qu’il n’a pas réussi. De plus,
+avant la saison 1986–87, le tir à 3 points n’existait même pas en NBA ;
+ainsi, pour Michael Jordan (arrivé en 1984), il est normal d’observer de
+nombreux NA au début de sa carrière.
+
+Par ailleurs, les autres valeurs NA dans nos données sélectionnées sont
+généralement dues au même phénomène : le joueur n’a simplement pas
+essayé.
+
+## Résumé Statistique
+
+Afin de comparer globalement les performances de Michael Jordan et
+LeBron James, nous commençons par un résumé statistique de leurs
+principales variables de jeu (points, passes, rebonds, pourcentages de
+réussite, etc.).
+
+Ce résumé permet :
+
+-   d’observer le **niveau moyen de performance** de chaque joueur
+
+-   de comparer la **dispersion** (régularité ou variabilité) de leurs
+    performances
+
+-   d’identifier les **valeurs extrêmes** (matches exceptionnels ou très
+    faibles)
+
+-   de repérer d’éventuels problèmes de données (NA, valeurs
+    incohérentes)
+
+Ce premier aperçu statistique sert de **base** à une comparaison plus
+fine entre les deux joueurs, et guide les analyses graphiques et les
+tests que nous effectuerons ensuite.
+
+```{r}
+#Jordan
+
+jordan_all %>% 
+  # On utilise la table de Jordan.
+  select(pts,ast,trb,fgp,threep,ftp,mp) %>% 
+  # On sélectionne les variables qui nous interessent.
+  st(title="Résumé statistique des variables pour Jordan",
+     summ = c('min(x)', 'max(x)', 'max(x)-min(x)', 'mean(x)', 'sd(x)', 'median(x)', 'quantile(x, 0.25)', 'quantile(x, 0.75)'),
+     summ.names = c('Minimum', 'Maximum','Etendue', 'Moyenne', 'Ecart-Type', 'Médiane', '1er Quartile', '2ème Quartile'))
+
+#Lebron
+
+lebron_all %>% 
+  # On utilise la table de Jordan.
+  select(pts,ast,trb,fgp,threep,ftp,mp) %>% 
+  # On sélectionne les variables qui nous interessent.
+  st(title="Résumé statistique des variables pour Lebron",
+     summ = c('min(x)', 'max(x)', 'max(x)-min(x)', 'mean(x)', 'sd(x)', 'median(x)', 'quantile(x, 0.25)', 'quantile(x, 0.75)'),
+     summ.names = c('Minimum', 'Maximum','Etendue', 'Moyenne', 'Ecart-Type', 'Médiane', '1er Quartile', '2ème Quartile'))
+
+```
+
+Ces deux summary nous permettent d’effectuer une première comparaison
+entre les deux joueurs à travers leurs carrières, saisons régulières et
+playoffs confondus. Nous analysons ci-dessous les six catégories
+choisies.
+
+### Points (pts)
+
+Jordan domine avec une moyenne d’environ 31 points par match contre 27
+pour LeBron, et une médiane également plus élevée. Cette différence peut
+s’expliquer en partie par le fait que Jordan a été moins affecté par la
+baisse liée à l’âge, sa carrière ayant été plus courte et plus
+concentrée.
+
+### Jeu collectif(ast) et polyvalence(trb)
+
+LeBron se distingue clairement en termes de création de jeu et de
+polyvalence : il distribue davantage de passes décisives (7.35 contre
+5.32) et capture plus de rebonds (7.7 contre 6.25). Ces chiffres
+reflètent son rôle plus complet et sa capacité à impacter de multiples
+aspects du jeu.
+
+### Efficacité au tir (fgp)
+
+Les deux joueurs présentent une efficacité au tir remarquable, avec
+50.36 % pour LeBron et 49.41 % pour Jordan. Malgré leurs styles
+différents, ils affichent un niveau similaire d’efficience offensive.
+
+### Tirs à trois points (threep)
+
+Les tirs à trois points révèlent une nette différence entre les époques.
+Jordan utilise très peu cette arme, d’où de nombreuses valeurs
+manquantes, alors que LeBron adopte un style moderne avec un volume et
+une régularité nettement supérieurs. Cette distinction reflète avant
+tout l’évolution du jeu plutôt qu’un écart de compétence pure.
+
+### Lancers francs (ftp)
+
+Jordan est nettement plus fiable sur la ligne des lancers francs, avec
+82.8 % de réussite contre 72.8 % pour LeBron, ce qui constitue l’un des
+rares domaines où LeBron présente une faiblesse statistique notable.
+
+### Temps de jeu (mp)
+
+On remarque que les deux joueurs on un temps de jeu très similaire. En
+effet, ils ont tout les deux, une moyenne de jeu de 39 minutes. Ainsi,
+même si la durée de leur carrière diffère, il est toujours possible de
+comparer leur style de jeu.
+
+### Conclusion
+
+Cette comparaison préliminaire met en lumière deux profils de grandeur
+distincts : Jordan, scoreur exceptionnel d’une régularité
+impressionnante, et LeBron, joueur polyvalent capable d’influencer tous
+les aspects du jeu. L’analyse statistique confirme donc une opposition
+classique entre un spécialiste du scoring et un généraliste d’élite,
+tout en rappelant l’importance du contexte et des époques dans
+l’interprétation de ces données. Nous allons concrétiser ces
+informations au cours de nos annalyses.
+
+# Description des objectifs de notre analyse
+
+## Analyse univariée d'une variable quantitative discrète : les Points.
+
+La **statistique des points** est la statistique la plus représentative
+de la production offensive. Elle permet de **mesurer la régularité**
+(moyenne, médiane, dispersion). Elle est également utile pour comparer
+un scoreur (Jordan) vs un joueur polyvalent (LeBron).
+
+Cela dit, cette variable est discrète, ainsi, on voit facilement avec un
+simple résumé statistique que les mêmes valeurs se répètent un grand
+nombre de fois de manière flagrante. Ainsi, nous allons juste faire un
+**résumé statisique** plus détaillé. De plus, un diagramme en barre
+l'accompagnera afin de visualiser plus facilement nos résultats.
+
+## Analyse univariée d'une variable quantitative continue : le Pourcentage au Tir.
+
+Le **pourcentage au tir** est une statistique fondamentale car elle
+mesure l’**efficacité offensive d’un joueur.** C’est un indicateur
+direct de la qualité du tir, de la sélection des tirs et de la capacité
+à convertir ses opportunités.
+
+L’analyse univariée permet ici d’étudier la **distribution, la
+régularité** (moyenne, médiane), ainsi que la **variabilité** de la
+réussite au tir. Elle est également pertinente pour comparer deux styles
+offensifs : Jordan, spécialiste du tir à mi-distance, et LeBron,
+davantage orienté vers les pénétrations au panier.
+
+À l'aide de **calculs statistiques**, de **mesures de forme** et de
+**représentations graphiques** (histogrammes, densités, boîtes à
+moustaches, …), nous allons montrer que LeBron présente une efficacité
+légèrement plus élevée, tandis que Jordan affiche une réussite très
+stable autour de 50 %, reflétant son excellence technique et son volume
+de tirs important.
+
+## Analyse univariée d'une variable qualitative discrète : le Type de jeu.
+
+L’analyse de cette variable permet d’identifier **la répartition des
+matchs** entre saison régulière et playoffs, de vérifier si les deux
+joueurs ont des **volumes comparables** dans ces contextes, de
+contextualiser les analyses statistiques précédentes, et finalement de
+mieux interpréter les **différences de performance observées.**
+
+À l'aide d'un mosaic plot et d'un test d'independance, nous allons
+determiner le type du lien entre le type de jeu et la performance des
+joueurs.
+
+## Analyse de dépendance qualitative continue - quantitative discrète : Type de match et Passe décisives
+
+L’analyse de la **dépendance entre le joueur et le nombre de passes
+décisives** permet d’évaluer dans quelle mesure le rôle et le style de
+jeu influencent la distribution du ballon. Les assists mesurent
+directement la capacité d’un joueur à créer des opportunités pour ses
+coéquipiers, ainsi que sa vision du jeu. Elles offrent également des
+informations essentielles sur la régularité de la distribution, à
+travers la **moyenne**, la **médiane** ou encore la **dispersion** et
+permettent ainsi de caractériser la stabilité de la contribution
+collective.
+
+Cette variable est particulièrement pertinente pour comparer un scoreur
+comme Jordan, dont la priorité reste la production offensive
+individuelle, à un joueur polyvalent et facilitateur comme LeBron, qui
+combine scoring, création et gestion du tempo.
+
+À l’aide de **calculs statistiques**, de **tests d’hypothèses** et
+d**’interprétations graphiques** (histogrammes, boxplot...), nous allons
+montrer que LeBron distribue nettement plus de passes décisives que
+Jordan, avec une moyenne significativement plus élevée et une
+variabilité plus importante. Cette observation traduit un rôle créateur
+plus marqué chez LeBron et confirme son impact constant dans la
+construction collective du jeu.
+
+## Analyse de dépendance qualitative discrète - quantitative discrète : Type de match et Scoring
+
+L’étude conjointe du **type de match et du niveau de scoring** permet
+d’évaluer la manière dont un joueur adapte sa performance offensive
+selon le contexte compétitif. Le type de match (carrière ou playoffs)
+constitue un indicateur essentiel de pression et d’enjeux, tandis que le
+nombre de points marqués reflète directement la contribution offensive
+d’un joueur à une rencontre.
+
+Cette analyse donne également des informations clés sur la **stabilité
+ou la variation** du scoring lorsque les conditions changent. Elle
+permet d’observer si les joueurs maintiennent un niveau constant, s’ils
+montent en intensité lors des matchs décisifs, ou si au contraire leur
+production diminue sous la pression.
+
+Cette approche est particulièrement utile pour comparer un scoreur pur
+comme Jordan, réputé pour élever son niveau en playoffs, à un joueur
+plus polyvalent comme LeBron, dont la contribution offensive s’équilibre
+davantage entre scoring et création de jeu.
+
+À l’aide d’un **tableau de contingence**, d’un **test du Chi-deux** et
+d’une représentation graphique de type **mosaic plot,** nous allons
+déterminer si le niveau de scoring dépend significativement du type de
+match. Nous nous attendons à observer une proportion plus élevée de
+scores élevés pour Jordan en playoffs, tandis que LeBron devrait
+présenter une répartition plus homogène, traduisant des styles de jeu
+distincts et des réponses différentes à l’intensité compétitive.
+
+## Analyse d’un lien entre variables quantitative discrète - quantitative continue : Points et Minutes jouées
+
+Analyser le lien entre ces deux variables est particulièrement
+pertinent, car le **temps de jeu conditionne directement les
+opportunités de tir**, de création et donc de scoring. Cette analyse
+permet d’évaluer si **l’augmentation du nombre de minutes jouées** se
+traduit par une augmentation proportionnelle du **nombre de points
+inscrits**, et dans quelle mesure cette relation est linéaire.
+
+L’objectif est donc de visualiser la relation entre le **temps de jeu**
+et le **scoring**, de **mesurer l’intensité** et la **direction du
+lien**, de modéliser cette relation à l’aide d’une **régression linéaire
+simple**, et vérifier la **validité** du modèle à l’aide de graphiques
+diagnostiques.
+
+## Analyse en composantes principales (ACP) :
+
+L’**Analyse en Composantes Principales** a permis de **synthétiser
+l’information** contenue dans plusieurs variables corrélées et de
+visualiser les oppositions majeures entre types de performances. Elle
+offre une représentation globale des profils de matchs et facilite
+l’interprétation des différences de style entre Jordan et LeBron.
+
+## Analyse multivariée :
+
+Une analyse multivariée par régression linéaire permet d’**expliquer le
+scoring** à partir de plusieurs indicateurs simultanément, en isolant
+l’effet propre de chaque variable. L’ensemble de ces analyses offre une
+**lecture globale et cohérente** des données, mettant en évidence des
+styles de jeu distincts : Jordan comme scoreur dominant, et LeBron comme
+joueur plus polyvalent et organisateur.
+
+## Analyse de classification non supervisée : K-means et classification hiérarchique :
+
+La **classification hiérarchique** (méthode de Ward) et la **méthode des
+k-means** ont été utilisées pour regrouper les matchs en profils
+homogènes, sans information a priori. Ces méthodes permettent
+d’identifier des **types de performances récurrents** (matchs très
+scoreurs, polyvalents, plus discrets) et de comparer la **fréquence
+d’appartenance** de chaque joueur à ces profils. Elles complètent l’ACP
+en apportant une typologie claire et interprétable des styles de matchs.
+
+# Analyse
+
+## Analyse univariée d'une variable quantitative discrète : les Points.
+
+### Tableau résumé statistique des points :
+
+```{r}
+jordan_all %>% 
+  # On utilise la table de Jordan.
+  select(pts) %>% 
+  # On sélectionne seulement la variable qui nous intéresse, soit les points.
+  st(title="Résumé statistique des points marqué par Jordan",
+     summ = c('min(x)', 'max(x)', 'max(x)-min(x)', 'mean(x)', 'sd(x)', 'median(x)', 'quantile(x, 0.25)', 'quantile(x, 0.75)'),
+     summ.names = c('Minimum', 'Maximum','Etendue', 'Moyenne', 'Ecart-Type', 'Médiane', '1er Quartile', '2ème Quartile'))
+  # La fonction st() du package vtable permet de construire tables statistiques personnalisables et bien lisibles. C'est une option plus claire que d'utiliser summary().
+  # Ici, on modifie le titre du tableau (title), les statistiques affichées (summ : en utilisiant seulement les fonctions qui nous intéressent), ainsi que le nom des colonnes (summ.names).
+```
+
+Interprétation pour Michael Jordan:
+
+On observe que le nombre minimum de points inscrits par Jordan est 2.
+Cette valeur très basse correspond aux rares matchs où il a eu un faible
+volume de jeu, ou encore à certaines fins de carrière.
+
+Le maximum atteint est de 69 points, ce qui témoigne de sa capacité à
+réaliser des performances offensives exceptionnelles. L’étendue est donc
+de 67, ce qui traduit un intervalle large et une grande variabilité dans
+ses performances, typique d’un scoreur à haut volume.
+
+La moyenne, égale à 31, reste relativement proche de la médiane 30.
+Cependant, comme la moyenne est légèrement supérieure, cela indique une
+distribution étalée vers la droite : certains matchs à très gros scoring
+tirent la moyenne vers le haut, tandis que la médiane, plus robuste face
+aux valeurs extrêmes, reste moins affectée.
+
+L’écart type, de 9.7, montre que la plupart des performances de Jordan
+se situent à environ cette valeur autour de la moyenne.
+
+Enfin, le premier quartile, égal à 24, montre que 25 % de ses matchs se
+situent en dessous de ce seuil, tandis que le second quartile, à 37,
+indique que 25 % de ses matchs dépassent cette valeur. Cela illustre que
+Jordan réalise fréquemment des matchs très productifs, avec une
+concentration importante autour de 24 à 37 points.
+
+```{r}
+#Même résumé pour Lebron:
+
+lebron_all %>% 
+  select(pts) %>% 
+  st(title="Résumé statistique des points marqué par Lebron",
+     summ = c('min(x)', 'max(x)', 'max(x)-min(x)', 'mean(x)', 'sd(x)', 'median(x)', 'quantile(x, 0.25)', 'quantile(x, 0.75)'),
+     summ.names = c('Minimum', 'Maximum','Etendue', 'Moyenne', 'Ecart-Type', 'Médiane', '1er Quartile', '2ème Quartile'))
+
+```
+
+Interprétation pour LeBron James:
+
+On observe que le nombre minimum de points inscrits par LeBron est de 3.
+Cette valeur correspond généralement à des matchs où il a moins tiré, ou
+à certains matchs atypiques en début de carrière.
+
+Le maximum de 61 points reflète, comme pour Jordan, sa capacité à
+dominer offensivement.
+
+L’étendue, égale à 58, montre une variation importante de ses
+performances, ce qui est cohérent pour un joueur dont la carrière est
+exceptionnellement longue.
+
+La moyenne, de 27, est égale à la médiane. Cela suggère une distribution
+relativement équilibrée.
+
+L’écart type, de 7.9, indique que les performances de LeBron se situent
+généralement dans un intervalle d’environ 7.9 points autour de la
+moyenne. LeBron montre une stabilité notable malgré son volume de
+minutes et sa longévité.
+
+Enfin, le premier quartile, 22, montre que 25 % de ses matchs sont en
+dessous de ce seuil, tandis que le second quartile, 32, indique que 25 %
+des matchs sont au-dessus. LeBron maintient donc un niveau élevé, avec
+une distribution moins centrée sur les extrêmes que celle de Jordan, ce
+qui reflète la différence de style : LeBron combine scoring, gestion du
+jeu et polyvalence.
+
+### Diagramme à barre
+
+La variable étudiée étant quantitative discrète, ses valeurs sont
+distinctes et dénombrables. Il est donc pertinent d’utiliser un
+diagramme en barres qui permet de représenter l’effectif associé à
+chaque valeur. L’histogramme, réservé aux variables quantitatives
+continues regroupées en classes, ne serait pas adapté ici. Nous allons
+donc calculer les effectifs et les fréquences de toutes les observations
+distinctes.
+
+```{r}
+barre1 <- jordan_all %>%
+  ggplot(aes(x = pts)) +
+  geom_bar(fill = "red") +
+  labs(
+    title = "Diagramme en barre des points marqués par Jordan", subtitle = "Diagramme en barre",
+    x = "nombre de points",
+    y = "Effectif"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+barre2 <- lebron_all %>%
+  ggplot(aes(x = pts)) +
+  geom_bar(fill = "gold") +
+  labs(
+    title = "Diagramme en barre des points marqués par LeBron", subtitle = "Diagramme en barre",
+    x = "nombre de points",
+    y = "Effectif"
+  ) +
+  theme_minimal()
+```
+
+```{r fig.width=12, fig.height=5}
+barre1 + barre2 #On utilise le package patchwork afin d'afficher les histogrammes côte à côte pour mieux voir les différences.
+##avec "fig.width=12, fig.height=5", on ajuste la taille des deux histogrammes afin qu'il fit proprement dans notre documement et qu'il n'y ai pas de superposition.
+
+```
+
+Interprétation:
+
+Les deux diagrammes confirment visuellement les tendances observées dans
+les résumés statistiques.
+
+Jordan:
+
+La distribution des points est fortement concentrée entre 25 et 35
+points, avec une queue à droite indiquant quelques matchs à très haut
+scoring.
+
+LeBron:
+
+Chez LeBron, la distribution est plus régulière et plus symétrique,
+centrée autour de 25–28 points. Ila moins de matchs extrêmes que Jordan,
+ce qui rend la forme plus homogène. Le pic est plus bas et plus large,
+traduisant une grande constance dans son niveau de scoring.
+
+Ainsi, Jordan a un scoring plus élevé. C'est donc un joueur plus
+explosif. D'autre aprt, LeBron a une distribution plus resserrée, c'est
+donc un joueur plus constant.
+
+En résumé, les diagrammes illustrent la différence de style offensif :
+Jordan monte plus haut, LeBron reste plus stable.
+
+## Analyse univariée d'une variable quantitative continue : le Pourcentage au Tir.
+
+### Partie Thèorique : approche de la statistique inferentielle
+
+Pour étudier une variable quantitative continue, on cherche à estimer la
+densité de sa distribution. Pour cela, on peut essayer d'estimer la
+fonction de répartition suivante:
+
+$$F_X(x) = \mathbb{P}(X \le x)$$
+
+On s'aide de la fonction de répartition empirique:
+
+$$
+\widehat{F}_n(x) = \frac{1}{n}\sum_{i=1}^{n} \mathbf{1}_{\{X_i \le x\}}
+$$
+
+avec $\mathbf{X_i}$ les éléments de serie.
+
+Aisni, il suffit de prendre l'esperence de la la fonction de répartition
+empirique pour retomber sur la fonction de répatition.
+
+On observe cela dans les histogrammes.
+
+### Tableau résumé statistique du pourcentage au tir :
+
+```{r}
+
+jordan_all %>% 
+  # On utilise la table de Jordan.
+  select(fgp) %>% 
+  # On sélectionne seulement la variable qui nous intéresse, soit les points.
+  st(title="Résumé statistique du pourcentage au tir Jordan",
+     summ = c('min(x)', 'max(x)', 'max(x)-min(x)', 'mean(x)', 'sd(x)', 'median(x)', 'quantile(x, 0.25)', 'quantile(x, 0.75)'),
+     summ.names = c('Minimum', 'Maximum','Etendue', 'Moyenne', 'Ecart-Type', 'Médiane', '1er Quartile', '2ème Quartile'))
+
+```
+
+Interprétation du pourcentage au tir de Michael Jordan:
+
+Le pourcentage au tir de Jordan présente un minimum de 11% et un maximum
+de 83% , ce qui indique une amplitude modérée, cohérente avec une
+statistique comprise entre 0 et 1.
+
+L’étendue de 72% montre les variations possibles d’un match à l’autre.
+
+La moyenne 49% est proche de la médiane , à 50%, ce qui suggère une
+distribution relativement symétrique et stable autour de son niveau
+habituel d’efficacité.
+
+L’écart-type de 11% indique une variabilité modérée, reflétant une
+efficacité généralement constante, avec quelques fluctuations selon
+l’adversaire ou le volume de tirs.
+
+Enfin, le premier quartile 42% et le second quartile 56% montrent que la
+majorité des performances de Jordan se situent entre ces deux valeurs,
+illustrant un niveau de réussite régulier et élevé typique d’un scoreur
+d’élite.
+
+```{r}
+lebron_all %>% 
+  # On utilise la table de Jordan.
+  select(fgp) %>% 
+  # On sélectionne seulement la variable qui nous intéresse, soit les points.
+  st(title="Résumé statistique du pourcentage au tir Lebron",
+     summ = c('min(x)', 'max(x)', 'max(x)-min(x)', 'mean(x)', 'sd(x)', 'median(x)', 'quantile(x, 0.25)', 'quantile(x, 0.75)'),
+     summ.names = c('Minimum', 'Maximum','Etendue', 'Moyenne', 'Ecart-Type', 'Médiane', '1er Quartile', '2ème Quartile'))
+```
+
+Interprétation du pourcentage au tir de LeBron James:
+
+Le pourcentage au tir de LeBron varie entre 0% et 93%, une amplitude
+similaire à celle de Jordan, bien que superieur, ce qui correspond aux
+variations normales d’un taux d’efficacité.
+
+La moyenne à 50% et la médiane sont égales, montrant une distribution
+stable.
+
+L’écart-type de 11% révèle une variabilité comparable, traduisant une
+constance dans l’efficacité de LeBron malgré son volume de jeu souvent
+très élevé.
+
+Les valeurs de Q1 à 43% et Q2 à 58% indiquent que la majorité de ses
+performances se regroupent dans un intervalle resserré, confirmant un
+niveau d’efficacité élevé et homogène.
+
+### Tableau des effectifs et des fréquences
+
+```{r}
+#Jordan
+classes <- seq(from=min(jordan_all$fgp), to=max(jordan_all$fgp),by=0.1)
+# On créer un vecteur de bornes pour nos classes : allant du min au max des pourcentage de tir globale, avec un pas de 10. On choisi un petit pas.
+bornes_gauches <- classes[1:(length(classes)-1)]
+# On extrait toutes les bornes, sauf la dernière (bornes gauches).
+bornes_droites <- classes[2:(length(classes))]
+# On extrait toutes les bornes, sauf la première (bornes droites).
+
+centres_classes <- 1/2*(bornes_gauches+bornes_droites)
+#Moyenne borne gauche et borne droite.
+
+fgp_cut <- cut(jordan_all$fgp, classes, labels=centres_classes)
+
+
+jordan_all1 <- mutate(jordan_all, fgp_cut)
+#Ajoute la colonne pts_cut à notre table jordan_all, sauvegardé dans une nouvelle table.
+
+```
+
+Comme la variable est continue, pour représenter nos données sous la
+forme d'un histogramme, il faut d'abord définir des classes. Ces classes
+repésentent les niveaux associé à notre variable.
+
+Pour Jordan, on a les classes suivantes:
+
+```{r}
+levels(fgp_cut) #Affiche uniquement les levels et non toute les données
+
+```
+
+```{r}
+jordan_all1 %>% select(fgp_cut) %>% 
+  # On sélectionne seulement la variable qui nous intéresse, ici les prix.
+  st(title = "Résumé statistique Jordan",
+     summ = c('N', 'percent'),
+     summ.names = c('Occurence', 'Pourcentage'))
+```
+
+Le mode de la distribution d’une variable est l’observation la plus
+fréquente. Ainsi, pour notre variable de pourcentage des tirs que nous
+avons divisée en classes, le mode est 46.1% de tir, car sa fréquence en
+pourcentage est de 36%, ce qui est supérieur à toutes les autres
+fréquences des autres classes. Ainsi, le pourcentage de tir reussi par
+Jordan dans un match, playoff et carrière confondu, est principalement
+proche de 46.1%.
+
+```{r}
+#Lebron
+classes <- seq(from=min(lebron_all$fgp), to=max(lebron_all$fgp),by=0.1)
+# On créer un vecteur de bornes pour nos classes : allant du min au max des pourcentage de tir globale, avec un pas de 10. On choisi un petit pas.
+bornes_gauches <- classes[1:(length(classes)-1)]
+# On extrait toutes les bornes, sauf la dernière (bornes gauches).
+bornes_droites <- classes[2:(length(classes))]
+# On extrait toutes les bornes, sauf la première (bornes droites).
+
+centres_classes <- 1/2*(bornes_gauches+bornes_droites)
+#Moyenne borne gauche et borne droite.
+
+fgp_cut2 <- cut(lebron_all$fgp, classes, labels=centres_classes)
+
+
+lebron_all1 <- mutate(lebron_all, fgp_cut2)
+#Ajoute la colonne pts_cut à notre table jordan_all, sauvegardé dans une nouvelle table.
+
+```
+
+De même, pour Lebron, on a les classes suivantes:
+
+```{r}
+levels(fgp_cut2) #Affiche uniquement les levels et non toute les données
+
+```
+
+```{r}
+lebron_all1 %>% select(fgp_cut2) %>% 
+  # On sélectionne seulement la variable qui nous intéresse, ici les prix.
+  st(title = "Résumé statistique Lebron",
+     summ = c('N', 'percent'),
+     summ.names = c('Occurence', 'Pourcentage'))
+```
+
+Ainsi, pour notre variable de pourcentage des tirs que nous avons
+divisée en classes, la mode est 45% de tir, car sa fréquence en
+pourcentage est de 36%, ce qui est supérieur à toutes les autres
+fréquences des autres classes. Ainsi, le pourcentage de tir reussi par
+Lebron dans un match, palyoff et carrière confondu, est principalement
+proche de 45%.
+
+Les résultats des deux joueurs sont très proches. Ainsi, les deux
+joueurs sont globalement très efficaces au tir, avec un pourcentage
+moyen d’environ 45 % pour LeBron et 46,1 % pour Jordan.
+
+### Mesures de forme
+
+**En théorie:**
+
+*Coefficient d'asymétrie (skewness):*
+
+$$
+\gamma_1 = \frac{\frac{1}{n}\sum_{i=1}^{n}(X_i - \bar{X})^3}{\left(\frac{1}{n}\sum_{i=1}^{n}(X_i - \bar{X})^2\right)^{3/2}}
+$$
+
+On divise le moment centré d'ordre 3 par l'écart type à la puissance 3.
+Ce coefficient nous permet de prédire la forme de la distribution. On
+compare donc une variable aléatoire de loi symétrique, pour qui le
+coefficient est 0, à nortre variable.
+
+*Coefficient d'aplatissement (kurtosis):*
+
+$$
+\gamma_2 = \frac{\frac{1}{n}\sum_{i=1}^{n}(X_i - \bar{X})^4}{\left(\frac{1}{n}\sum_{i=1}^{n}(X_i - \bar{X})^2\right)^2} - 3
+$$
+
+Sachant que pour une variable aléatoire gaussienne, le moment centré
+d'odre 4 divisé par l'écart type à la puissance 4 vaut 3, on compare
+donc la distribution de notre variable à celle de la gaussienne.
+
+```{r}
+
+### Mesures de forme pour Jordan
+skew_jordan <- skewness(jordan_all$fgp)      # Asymétrie
+kurt_jordan <- kurtosis(jordan_all$fgp)      # Aplatissement
+
+### Mesures de forme pour LeBron
+skew_lebron <- skewness(lebron_all$fgp)
+kurt_lebron <- kurtosis(lebron_all$fgp)
+
+cat("Pour la variable FGP, le coefficient d'asymétrie vaut",skew_jordan,"pour Jordan.")
+cat("\nPour la variable FGP, le coefficient d'asymétrie vaut",skew_lebron,"pour Lebron.")
+
+cat("\nPour la variable FGP, le coefficient d'aplatissement vaut", kurt_jordan,"pour Jordan.")
+cat("\nPour la variable FGP, le coefficient d'aplatissement vaut",kurt_lebron,"pour Lebron.")
+
+```
+
+Interprétation:
+
+L’asymétrie de la distribution du FG% de Jordan est **proche de 0**, ce
+qui indique une distribution **quasi symétrique** autour de sa valeur
+centrale. Cela signifie que Jordan a autant de matchs légèrement
+en-dessous que légèrement au-dessus de son efficacité moyenne.
+
+L’aplatissement est généralement **proche de celui d’une distribution
+normale**, ce qui suggère une répartition **ni particulièrement
+concentrée ni particulièrement étalée**.
+
+Ainsi, **Jordan présente une efficacité relativement stable**, sans
+extrêmes marqués, malgré un style de tir souvent difficile (tir à
+mi-distance contesté).
+
+L’asymétrie du FG% de LeBron est elle aussi **faible**, ce qui confirme
+une distribution **plutôt régulière** et sans biais important. La
+densité est souvent plus resserrée autour de sa moyenne, signe de
+constance.
+
+L’aplatissement montre souvent une concentration légèrement supérieure
+autour de la valeur centrale, traduisant une distribution **plus
+compacte** que celle de Jordan.
+
+Ainsi, **LeBron reproduit très fréquemment des performances
+similaires**, ce qui reflète un style de jeu reposant sur des tirs près
+du panier et des pénétrations.
+
+On pourra vérifier cela au moment de la représentation graphique à
+l'aide d'un histogramme.
+
+### Analyses graphiques
+
+#### Histogrammes :
+
+```{r}
+hist1 <- jordan_all %>%
+  # On utilise la table jordan.
+  ggplot() +
+  # On utilise la fonction ggplot() du package ggplot2.
+  aes(x=fgp, y=after_stat(density)) +
+  # La fonction aes() permet de définir les variables à afficher.
+  geom_histogram(color="black", fill="red") +
+  # On utilise ici la représentation graphique de l'histogramme.
+  geom_density(alpha=0.3, fill="blue") +
+  # On superpose une courbe de densité, avec une opacité de 30% (alpha = 0.3) et un remplissage bleu, pour améliorer la lisibilité du graphique.
+  labs(title = "Fréquence des pourcentage de tir de Jordan", subtitle = "Histogramme", x = "pourcentage de tir" , y = "densité") +
+  # On ajoute un titre, un sous-titre et on renomme les axes.
+  theme(plot.title = element_text(face = "bold"))
+```
+
+```{r}
+hist2 <- lebron_all %>%
+  # On utilise la table jordan.
+  ggplot() +
+  # On utilise la fonction ggplot() du package ggplot2.
+  aes(x=fgp, y=after_stat(density)) +
+  # La fonction aes() permet de définir les variables à afficher.
+  geom_histogram(color="black", fill="gold") +
+  # On utilise ici la représentation graphique de l'histogramme.
+  geom_density(alpha=0.3, fill="forestgreen") +
+  # On superpose une courbe de densité, avec une opacité de 30% (alpha = 0.3) et un remplissage bleu, pour améliorer la lisibilité du graphique.
+  labs(title = "Fréquence des pourcentage de tir de Jordan", subtitle = "Histogramme", x = "pourcentage de tir" , y = "densité") +
+  # On ajoute un titre, un sous-titre et on renomme les axes.
+  theme(plot.title = element_text(face = "bold"))
+```
+
+```{r fig.width=12, fig.height=5}
+hist1 + hist2 #On utilise le package patchwork afin d'afficher les histogrammes côte à côte pour mieux voir les différences.
+##avec "fig.width=12, fig.height=5", on ajuste la taille des deux histogrammes afin qu'il fit proprement dans notre documement et qu'il n'y ai pas de superposition.
+```
+
+Interprétation:
+
+L’analyse du pourcentage au tir met en lumière deux profils offensifs
+différents mais tout aussi performants. LeBron James apparaît légèrement
+plus efficace que Michael Jordan, avec un pourcentage moyen un peu
+supérieur, que ce soit en carrière ou en playoffs. L’écart reste
+modeste, mais il se répète systématiquement, ce qui confirme une petite
+avance statistique en termes d’efficacité pure. Jordan, de son côté, se
+distingue surtout par une remarquable stabilité : ses valeurs sont très
+resserrées autour de 50 %, ce qui reflète une précision extrêmement
+régulière, malgré un volume de tirs souvent supérieur.
+
+Les histogrammes et les courbes de densité accentuent bien cette
+différence. On voit la distribution de Jordan former une bosse nette
+autour de la barre des 50 %, comme si son pourcentage “naturel” s’y
+recalait constamment. Celle de LeBron est un peu plus étalée, ce qui
+correspond à un style de jeu plus varié, passant du cercle au tir
+extérieur, avec des situations de tir très différentes selon les matchs
+et les contextes. Les boxplots montrent d’ailleurs quelques valeurs
+extrêmes plus prononcées chez LeBron, signe d’une palette offensive plus
+large et parfois plus irrégulière.
+
+En playoffs, la tendance évolue légèrement : LeBron reste globalement au
+même niveau d’efficacité, tandis que Jordan connaît une légère baisse.
+Cela peut s’expliquer par son rôle offensif beaucoup plus central dans
+ces matchs à fort enjeu, avec un nombre de tentatives nettement plus
+élevé et souvent des tirs plus difficiles. Malgré cela, il conserve une
+moyenne proche de 50 %, ce qui reste exceptionnel dans un contexte où la
+défense est plus dense et les possessions plus tendues.
+
+Au final, ces analyses montrent que LeBron présente une efficacité
+légèrement supérieure, portée par un style basé sur la puissance, les
+pénétrations et la sélection de tirs favorables. Jordan, lui, compense
+par une régularité quasi mécanique et une précision remarquable, surtout
+pour un joueur dont le jeu reposait largement sur le tir mi-distance,
+souvent contesté. Deux profils différents, mais cohérents avec ce que
+montrent les images, la carrière et maintenant, les données.
+
+#### Boxplots comparatifs
+
+**En théorie :**
+
+Un boxplot nous permet de visualiser où se trouve 50% de nos données.
+Cela nous permet également de determiner si on a des valeurs abérrantes.
+
+```{r}
+
+# Fusion des deux joueurs pour un seul graphique
+d_joueurs_fgp <- rbind(
+  data.frame(player = "Jordan", fgp = jordan_all$fgp),
+  data.frame(player = "LeBron", fgp = lebron_all$fgp)
+)
+
+ggplot(d_joueurs_fgp, aes(x = player, y = fgp, fill = player)) +
+  geom_boxplot( outlier.size=2.5, linewidth=0.45, aes(color="Médiane")) +
+   stat_summary(fun=mean, geom="crossbar", linewidth=0.2, aes(color="Moyenne"))+
+  #stat_summary permet d'ajouter la moyenne
+  scale_color_manual(name = "Légende",values = c("Médiane" = "black", "Moyenne" = "blue")) +
+  scale_fill_manual(values = c("Jordan" = "gold", "LeBron" = "red"))+
+  labs(title = "Comparaison du FG% - Jordan vs LeBron",
+       x = "Joueur",
+       y = "Pourcentage au tir (FG%)") +
+  theme(legend.title = element_text(face = "bold"),
+        plot.title = element_text(face = "bold"))
+
+```
+
+Interprétation:
+
+On voit que les moyennes, en bleu, sont très proche des médianes.
+
+Les boxplots de Jordan et LeBron montrent clairement des médianes très
+proches, donc une efficacité similaire. De plus, une boîte légèrement
+plus basse chez Jordan, donc la dispersion est légèrement plus
+importante. On observe également une boîte plus étroite chez LeBron,
+donc une constance plus élevée. Finalement, on observe quelques valeurs
+extrêmes de part et d’autre mais cohérentes avec le style des joueurs.
+
+\
+**En conclusion:**
+
+LeBron affiche une **légère supériorité en efficacité** mais c’est
+Jordan qui surprend par sa **régularité technique** malgré la difficulté
+de ses tirs.
+
+## Analyse univariée d'une variable qualitative discrète : Type de jeu
+
+Le type de jeu est une variable qualitative discrète qui distingue les
+performances réalisées en saison régulière et en playoffs. Cette
+distinction est fondamentale en NBA, car les playoffs représentent un
+contexte de pression maximale, avec une intensité défensive plus élevée
+et des enjeux bien supérieurs à ceux de la saison régulière.
+
+### Tableau des fréquences
+
+```{r}
+# Tableau de fréquences - Jordan
+table_jordan_type <- table(jordan_all$Type) 
+#On compte, pour chaques type de jeu, le nombre de jeu.
+
+prop_jordan_type <- prop.table(table_jordan_type)
+
+kable(table_jordan_type, col.names = c("Type de jeu","Fréquence"),caption = "Nombre de jeu par type - Jordan")
+kable(prop_jordan_type,col.names = c("Type de jeu","Fréquence"), caption ="Distribution conditionnelle de jeu par type - Jordan")
+
+
+# Tableau de fréquences - LeBron
+table_lebron_type <- table(lebron_all$Type)
+#Distribution Conditionnelle
+prop_lebron_type <- prop.table(table_lebron_type)
+
+kable(table_lebron_type,col.names = c("Type de jeu","Fréquence"),caption = "Nombre de jeu par type - Lebron")
+kable(prop_lebron_type,col.names = c("Type de jeu","Fréquence"),caption ="Distribution conditionnelle de jeu par type - Lebron")
+
+```
+
+Interprétation:
+
+Pour Michael Jordan, la majorité des observations correspondent à la
+saison régulière, tandis que les playoffs représentent une part plus
+restreinte mais significative de sa carrière. Pour LeBron James, la
+proportion de matchs de playoffs est plus élevée, ce qui reflète la
+longévité exceptionnelle de sa carrière et sa présence quasi
+systématique en post-saison.
+
+Ainsi, cette première observation suggère que LeBron a évolué plus
+longtemps dans des contextes à forts enjeux, ce qui est cohérent avec sa
+durée de carrière et son nombre d’apparitions en playoffs.
+
+### Mosaic plot
+
+Le mosaic plot représente la largeur des rectangles proportionnelle au
+nombre d’observations et la hauteur proportionnelle à la part de chaque
+modalité, ce qui permet une lecture immédiate des déséquilibres
+éventuels.
+
+Or ici, le type de match est structurellement déséquilibré pour tous les
+joueurs NBA. Ainsi, on s'attend à ce qu'il y ai eaucoup plus de matchs
+de saison régulière et beaucoup moins de playoffs.
+
+D'où, le graphique ne révèlera pas un comportement spécifique à Jordan
+ou LeBron.
+
+```{r}
+#on fusionne nos data sets: le joueur devient une variable qualitative
+jordan_all <- jordan_all %>%
+  mutate(Player = "Jordan")
+
+lebron_all <- lebron_all %>%
+  mutate(Player = "LeBron")
+
+all_players <- bind_rows(jordan_all, lebron_all)
+
+#table de contingence
+
+table_contingence <- table(all_players$Player, all_players$Type)
+
+
+
+# Mosaic plot
+mosaicplot(table_contingence,
+           col = c("gold", "red"),
+           main = "Mosaic plot : Joueur × Type de jeu",
+           xlab = "Joueur",
+           ylab = "Type de match")
+
+```
+
+Interprétation:
+
+On observe: Le graphique met en relation : Joueur et le type de match.
+On observe que pour les deux joueurs, la majorité des matchs sont des
+matchs de carrière (saison régulière). La proportion de playoffs est
+plus faible, ce qui est logique (beaucoup moins de matchs joués). Les
+proportions sont très similaires entre Jordan et LeBron. On conclu
+immédiatement qu'il n’y a pas de dépendance **forte** entre le joueur et
+le type de match.
+
+### Test statistique : indépendance joueur et type de jeu
+
+On effectue le test d'independence du Khi-deux. Il permet d’évaluer si
+la répartition des types de matchs dépend du joueur. On verifie nos
+résultats.
+
+```{r}
+#affiche la table de contingence:
+kable(table_contingence, caption = "Tableau de contingence - Type de jeu et Joueur")
+# Test du Khi-deux
+chisq.test(table_contingence)
+
+```
+
+Interprétation:
+
+A partir de la table de contingence, qui donne le nombre de jeu joué par
+joueur et par type de match, nous effectuons notre test d'independence.
+
+Ainsi, on établie une hypothèse H0 telle que les jeueurs et les types de
+jeu ne sont pas indépendant. Le test va nous permettre de rejeter cette
+hypothèse.
+
+Nous avons un X-squared \>1 de valeur 3.6741. Ainsi, soit notre
+hypothèse de départ est fausse, soit, due aux aléas causé par le passage
+de statistiques descriptives à inférentielles. D'où, on verifie la
+p-value! Celle-ci est à 0.05526. On en déduit que l'éstimations de nos
+données est corrécte et que on peut bien rejeter H0.
+
+Or, on observe tout le même une valeur pour X-squared faible. En effet,
+même si elle est au dessus de 1, elle tout de même proche. On en conclu
+une dépendence faible.
+
+Au final, les deux variables ne sont pas indépendentes. tout de même,
+leur dépendence reste faible. Cela confirme que la distribution des
+matchs entre saison régulière et playoffs diffère, si ce n'est qu'un
+peu, entre Jordan et LeBron. Cette dépendance est principalement
+expliquée par la longévité exceptionnelle de LeBron et sa présence
+prolongée en playoffs.
+
+### Conclusion
+
+L’analyse du type de jeu met en évidence des différences structurelles
+majeures entre Michael Jordan et LeBron James. Jordan présente une
+carrière plus courte mais extrêmement concentrée sur la performance,
+tandis que LeBron se distingue par une longévité exceptionnelle et une
+présence durable dans les phases à fort enjeu. Cette variable
+qualitative discrète permet ainsi de contextualiser l’ensemble des
+analyses statistiques réalisées et renforce l’idée que les différences
+observées entre les deux joueurs ne relèvent pas uniquement du talent
+individuel, mais aussi de la durée et du contexte de leurs carrières
+respectives.
+
+## Analyse de dépendance continue - discrète : Type de match et Passe décisives
+
+L’analyse de la **dépendance entre le joueur et le nombre de passes
+décisives** permet d’évaluer dans quelle mesure le rôle et le style de
+jeu influencent la distribution du ballon. Les assists mesurent
+directement la capacité d’un joueur à créer des opportunités pour ses
+coéquipiers, ainsi que sa vision du jeu. Elles offrent également des
+informations essentielles sur la régularité de la distribution, à
+travers la **moyenne**, la **médiane** ou encore la **dispersion** et
+permettent ainsi de caractériser la stabilité de la contribution
+collective.
+
+Cette variable est particulièrement pertinente pour comparer un scoreur
+comme Jordan, dont la priorité reste la production offensive
+individuelle, à un joueur polyvalent et facilitateur comme LeBron, qui
+combine scoring, création et gestion du tempo.
+
+À l’aide de **calculs statistiques**, de **tests d’hypothèses** et
+d**’interprétations graphiques** (histogrammes, boxplot...), nous allons
+montrer que LeBron distribue nettement plus de passes décisives que
+Jordan, avec une moyenne significativement plus élevée et une
+variabilité plus importante. Cette observation traduit un rôle créateur
+plus marqué chez LeBron et confirme son impact constant dans la
+construction collective du jeu.
+
+### Statistiques descriptives - Passe décisives
+
+```{r}
+#Statistiques descriptives - ast
+stats_ast <- all_players %>%
+  group_by(Player, Type) %>%
+  summarise(
+    moyenne   = mean(ast),
+    mediane   = median(ast),
+    ecart_type = sd(ast),
+    min       = min(ast),
+    max       = max(ast),
+    skewness  = skewness(ast),
+    kurtosis  = kurtosis(ast),
+    .groups = "drop"
+  )
+
+kable(stats_ast, caption ="Statistiques descriptives des passes désicives")
+
+```
+
+Interprétation:
+
+L’analyse des statistiques descriptives des passes décisives met
+clairement en évidence des différences structurelles dans le rôle
+offensif de Michael Jordan et de LeBron James. Les passes décisives
+constituent un indicateur central de la création collective, et leur
+étude permet de mieux comprendre la manière dont chaque joueur influence
+le jeu de ses coéquipiers.
+
+Les résultats montrent que LeBron James distribue en moyenne davantage
+de passes décisives que Michael Jordan, aussi bien en carrière qu’en
+playoffs. En carrière, LeBron atteint une moyenne proche de 7,4 passes
+par match, contre un peu plus de 5 pour Jordan. Cette hiérarchie se
+maintient lors des playoffs, avec des moyennes respectives très
+similaires à celles observées sur l’ensemble de la carrière. Les
+médianes confirment cette tendance : LeBron se situe systématiquement
+autour de 7 passes décisives par match, tandis que Jordan reste autour
+de 5. Ces valeurs centrales indiquent que l’écart observé ne repose pas
+sur quelques performances isolées, mais reflète une différence régulière
+et persistante entre les deux joueurs.
+
+L’étude de la dispersion renforce cette lecture. LeBron présente une
+variabilité légèrement plus élevée dans le nombre de passes décisives,
+traduisant une plus grande flexibilité dans son rôle offensif. Selon les
+contextes de jeu, il peut être amené à accentuer davantage
+
+### Histogrammes et Densités
+
+```{r}
+#Histogrammes comparés
+ggplot(all_players, aes(x = ast, fill = Player)) +
+  geom_histogram(position = "identity", alpha = 0.6, bins = 30) +
+  facet_wrap(~ Type) +
+  scale_fill_manual(values = c("LeBron" = "gold", "Jordan" = "red")) +
+  labs(title = "Histogramme des passes décisives (AST)", 
+       x = "AST", y = "Fréquence") +
+  theme_minimal()
+
+#Densités
+ggplot(all_players, aes(x = ast, fill = Player, color = Player)) +
+  geom_density(alpha = 0.3) +
+  facet_wrap(~ Type) +
+  scale_fill_manual(values = c("LeBron" = "gold", "Jordan" = "red")) +
+  scale_color_manual(values = c("LeBron"= "gold", "Jordan"="red")) +
+  labs(title = "Densité des passes décisives (AST)") +
+  theme_minimal()
+
+
+```
+
+Interprétation:
+
+L’analyse graphique des passes décisives met en évidence des différences
+nettes entre Michael Jordan et LeBron James, aussi bien sur l’ensemble
+de leur carrière qu’en situation de playoffs. Dès l’observation des
+histogrammes, on remarque que la distribution de LeBron est
+systématiquement décalée vers des valeurs plus élevées. En carrière, ses
+performances se concentrent principalement autour de 6 à 8 passes
+décisives par match, tandis que celles de Jordan se situent davantage
+entre 4 et 6. Cette différence reflète un rôle plus central de LeBron
+dans l’organisation du jeu et la création d’opportunités pour ses
+coéquipiers.
+
+Les courbes de densité confirment cette lecture. Le pic de densité de
+LeBron apparaît à un niveau de passes plus élevé et sa distribution est
+plus étalée, traduisant une variabilité plus importante et une capacité
+régulière à atteindre des volumes élevés de passes décisives. À
+l’inverse, la distribution de Jordan est plus resserrée, indiquant une
+contribution plus stable mais moins orientée vers la création
+collective.
+
+En playoffs, les deux distributions se déplacent légèrement vers la
+droite, ce qui suggère une implication accrue dans la création offensive
+lors des matchs à fort enjeu. Toutefois, l’écart entre les deux joueurs
+demeure. LeBron conserve un profil de facilitateur, avec une densité
+toujours plus élevée sur les valeurs hautes, tandis que Jordan maintient
+une production plus concentrée autour de niveaux intermédiaires.
+
+Dans l’ensemble, ces représentations graphiques illustrent des styles de
+jeu distincts et cohérents avec les profils des deux joueurs. LeBron
+James apparaît comme un créateur constant et polyvalent, capable
+d’assumer une forte responsabilité dans la construction du jeu, alors
+que Michael Jordan, tout en contribuant à la distribution, conserve un
+rôle plus orienté vers la finalisation offensive.
+
+### Boxplots
+
+```{r}
+#Boxplots
+ggplot(all_players, aes(x = Player, y = ast, fill = Player)) +
+  geom_boxplot(alpha = 0.7) +
+  facet_wrap(~ Type) +
+  scale_fill_manual(values = c("LeBron" = "gold", "Jordan" = "red")) +
+   stat_summary(fun=mean, geom="crossbar", linewidth=0.2, aes(color="Moyenne"))+
+  #stat_summary permet d'ajouter la moyenne
+  scale_color_manual(name = "Légende",values = c("Médiane" = "black", "Moyenne" = "blue")) +
+  labs(title = "Répartition des passes décisives — Jordan vs LeBron",
+       x = "", y = "AST") +
+   theme(legend.title = element_text(face = "bold"),
+        plot.title = element_text(face = "bold"))
+```
+
+Interprétation:
+
+Les boxplots permettent d’analyser finement la répartition des passes
+décisives en tenant compte à la fois de la médiane, de la moyenne et de
+la dispersion des performances.
+
+En carrière, on observe d’abord un écart net entre les deux joueurs.
+Pour Michael Jordan, la médiane se situe autour de 5 passes décisives,
+tandis que la moyenne (ligne bleue) est légèrement supérieure. Cette
+configuration indique une distribution **tirée vers le haut**,
+c’est-à-dire que quelques matchs avec un nombre élevé de passes viennent
+augmenter la moyenne sans déplacer fortement la médiane. La présence de
+plusieurs valeurs aberrantes élevées confirme cette asymétrie à droite :
+Jordan peut ponctuellement beaucoup distribuer, mais ce n’est pas son
+niveau le plus fréquent.
+
+À l’inverse, chez LeBron James, la médiane est plus élevée, proche de 7
+passes décisives, et la moyenne est très proche de cette médiane. Cela
+traduit une distribution **plus équilibrée**, avec une production de
+passes décisives élevée et régulière. La boîte est également plus large,
+ce qui indique une variabilité plus importante, cohérente avec un rôle
+de créateur principal capable d’adapter sa distribution selon le
+contexte du match. Les valeurs aberrantes, plus nombreuses vers le haut,
+montrent que LeBron atteint régulièrement des niveaux très élevés de
+passes décisives.
+
+En playoffs, les mêmes dynamiques se maintiennent. Jordan voit sa
+médiane rester stable, avec une légère augmentation de la moyenne, ce
+qui suggère une implication un peu plus forte dans la création lors des
+matchs à enjeu, mais toujours de manière ponctuelle. La distribution
+reste asymétrique à droite, avec quelques performances élevées qui
+tirent la moyenne vers le haut.
+
+LeBron, de son côté, conserve une médiane élevée et une moyenne
+quasiment alignée, signe d’une **constance remarquable** dans la
+distribution du ballon, même sous pression. La dispersion reste
+importante, et les valeurs aberrantes élevées témoignent de sa capacité
+à porter le jeu collectif lors des rencontres décisives.
+
+**En conclusion:**
+
+Dans l’ensemble, l’analyse des boxplots confirme clairement des styles
+de jeu distincts. Jordan reste un scoreur dominant dont la contribution
+en passes décisives augmente surtout par épisodes, tandis que LeBron
+s’impose comme un créateur régulier, avec un volume de passes élevé,
+stable et structurellement intégré à son rôle sur le terrain.
+
+### Test d'Hypothèse
+
+Pour aller au-delà des graphiques et des statistiques descriptives, nous
+avons réalisé plusieurs tests d’hypothèses afin de vérifier si les
+différences observées dans le nombre de passes décisives sont réellement
+significatives. Ces tests permettent de déterminer si les écarts
+constatés reflètent un changement de comportement de jeu ou s’ils
+peuvent simplement être dus aux fluctuations naturelles des
+performances.
+
+```{r}
+#Test d'hypothèse:
+#Test entre Carrière vs Playoffs pour chaque joueur :
+t_lebron  <- t.test(ast ~ Type, data = all_players %>% filter(Player == "LeBron"))
+t_jordan  <- t.test(ast ~ Type, data = all_players %>% filter(Player == "Jordan"))
+
+t_lebron
+```
+
+Lorsqu’on compare les matchs de **carrière et de playoffs pour LeBron
+James**, le test ne met en évidence aucune différence significative. Le
+nombre moyen de passes décisives reste très proche dans les deux
+contextes, ce qui montre que LeBron conserve le même niveau
+d’implication dans la création offensive, même lorsque l’enjeu est
+maximal. Son rôle de meneur de jeu apparaît donc particulièrement stable
+et indépendant du type de match.
+
+```{r}
+t_jordan
+```
+
+Le même constat s’applique à **Michael Jordan**. Bien que l’on observe
+une légère augmentation du nombre moyen de passes décisives en playoffs,
+cette différence n’est pas statistiquement significative. Autrement dit,
+Jordan ne modifie pas fondamentalement son style de jeu en fonction du
+contexte compétitif : même lors des matchs décisifs, sa priorité reste
+avant tout la production offensive personnelle.
+
+```{r}
+#Test entre Jordan vs LeBron pour chaque type de match :
+t_career  <- t.test(ast ~ Player, data = all_players %>% filter(Type == "Carrière"))
+t_playoffs <- t.test(ast ~ Player, data = all_players %>% filter(Type == "Playoffs"))
+
+```
+
+```{r}
+t_career
+```
+
+En revanche, la comparaison directe entre **LeBron James et Michael
+Jordan** met en lumière des écarts très marqués. En carrière, LeBron
+délivre en moyenne nettement plus de passes décisives que Jordan, et
+cette différence est hautement significative sur le plan statistique. Ce
+résultat confirme clairement des styles de jeu opposés : Jordan s’impose
+comme un scoreur dominant, tandis que LeBron occupe un rôle beaucoup
+plus central dans l’organisation et la circulation du ballon.
+
+```{r}
+t_playoffs
+```
+
+Cette différence ne disparaît pas en playoffs, bien au contraire. Le
+test montre que, même sous la pression des matchs à élimination directe,
+LeBron continue de distribuer significativement plus de passes décisives
+que Jordan. Cela souligne sa capacité à maintenir — voire à renforcer —
+son impact collectif lorsque l’intensité du jeu augmente.
+
+**En conclusion:**
+
+Ces tests d’hypothèses confirment les enseignements tirés des analyses
+graphiques. Le **type de match** influence peu le volume de passes
+décisives pour chacun des joueurs pris individuellement, tandis que le
+**profil du joueur** joue un rôle déterminant. LeBron James se distingue
+par une contribution collective constante et élevée, alors que Michael
+Jordan incarne davantage un modèle centré sur l’efficacité offensive
+individuelle.
+
+## Analyse de dépendance discrète - discrète : Type de match et Scoring
+
+### Test d'indépendance
+
+Cette fois si, on commence par des tests d'independance.
+
+```{r}
+#Independance global
+data_scoring <- all_players %>%
+  select(Player, Type, pts) %>%      # on garde ce qui nous intéresse
+  filter(!is.na(pts)) %>%            # on enlève les NA éventuels
+  mutate(
+    scoring_cat = case_when(
+      pts < 15        ~ "Faible",
+      pts <= 30       ~ "Moyen",
+      pts > 30        ~ "Élevé",
+      TRUE            ~ NA_character_
+    )
+  ) %>%
+  filter(!is.na(scoring_cat))        # on sécurise
+
+# Tableau de contingence global (Carrière vs Playoffs, toutes observations confondues)
+tab_global <- table(data_scoring$Type, data_scoring$scoring_cat)
+kable(tab_global, caption = "Tableau de contingence global - Carrière vs Playoffs pour les deux joueurs confondus")
+
+# Distributions conditionnelles P(Scoring | Type)
+kable(prop.table(tab_global, margin = 1),caption = "Distributions conditionnelles du Scoring sachant le Type globale pour les deux joueurs confondus")
+
+# Test du Chi-deux global
+chisq.test(tab_global)
+```
+
+Le tableau de contingence met en relation le **type de match** (carrière
+ou playoffs) et le **niveau de scoring** (faible, moyen ou élevé). Il
+permet d’observer comment se répartissent les performances offensives
+selon le contexte compétitif, toutes observations confondues.
+
+À la lecture du tableau, on constate que, quel que soit le type de
+match, la majorité des rencontres se situe dans la catégorie de
+**scoring moyen**. Les scores faibles et élevés restent plus
+minoritaires, ce qui est cohérent avec la distribution habituelle des
+points marqués par match en NBA. Les playoffs présentent cependant une
+proportion légèrement différente, avec une part relative un peu plus
+importante de scores moyens et élevés, suggérant une intensification du
+jeu offensif lors des matchs à enjeu.
+
+Les **distributions conditionnelles** P(Scoring∣Type) permettent
+d’affiner cette lecture. Elles montrent que, conditionnellement au type
+de match, la répartition des niveaux de scoring reste globalement proche
+entre carrière et playoffs. Autrement dit, même si l’on observe quelques
+variations, le passage des matchs de saison régulière aux playoffs ne
+modifie pas radicalement la structure globale du scoring.
+
+Cette impression est confirmée par le **test du Chi-deux
+d’indépendance**. Le test ne met pas en évidence de dépendance
+statistiquement significative entre le type de match et le niveau de
+scoring. On ne peut donc pas rejeter l’hypothèse d’indépendance : le
+niveau de scoring ne dépend pas de manière significative du fait que le
+match soit joué en carrière ou en playoffs, lorsqu’on considère
+l’ensemble des joueurs et des matchs.
+
+En résumé, cette analyse montre que le **contexte du match**, pris
+isolément, n’explique pas à lui seul les variations du scoring. Les
+différences observées semblent davantage liées aux **caractéristiques
+individuelles des joueurs** qu’au type de match. Cela justifie
+pleinement la suite de l’étude, qui consiste à introduire le facteur
+joueur afin de comparer plus finement les comportements offensifs de
+Michael Jordan et de LeBron James dans des contextes compétitifs
+différents.
+
+```{r}
+#independance Jordan
+data_jordan <- data_scoring %>% filter(Player == "Jordan")
+
+tab_jordan <- table(data_jordan$Type, data_jordan$scoring_cat)
+kable(tab_jordan, caption = "Tableau de contingence de Jordan - Carrière vs Playoffs")
+
+kable(prop.table(tab_jordan, margin = 1), caption = "Distribution conditionnelle du Scoring sachant le Type pour Jordan")     # P(Scoring | Type) pour Jordan
+chisq.test(tab_jordan)                 # Test du Chi² pour Jordan
+
+
+```
+
+Après l’analyse globale, nous avons affiné l’étude en nous concentrant
+uniquement sur **Michael Jordan**, afin de vérifier si la relation entre
+le **type de match** et le **niveau de scoring** diffère lorsqu’on isole
+un joueur au profil très spécifique.
+
+Le tableau de contingence met en évidence une structure du scoring
+relativement stable entre la carrière et les playoffs. La majorité des
+matchs de Jordan se situe dans la catégorie de **scoring moyen**, aussi
+bien en saison régulière qu’en playoffs. Les scores élevés sont présents
+dans les deux contextes, tandis que les scores faibles restent
+minoritaires, ce qui reflète la constance offensive du joueur.
+
+Les **distributions conditionnelles** P (Scoring sachant le Type)
+confirment cette impression. La répartition des niveaux de scoring varie
+peu selon que le match est joué en carrière ou en playoffs. On observe
+certes une légère hausse relative des scores élevés en playoffs, ce qui
+est cohérent avec la réputation de Jordan comme joueur capable d’élever
+son niveau dans les moments décisifs, mais cette différence reste
+modérée.
+
+Le **test du Khi-deux** ne met pas en évidence de dépendance
+statistiquement significative entre le type de match et le niveau de
+scoring pour Michael Jordan. Autrement dit, du point de vue statistique,
+le niveau de scoring de Jordan ne dépend pas directement du fait que le
+match soit joué en carrière ou en playoffs.
+
+Cette analyse suggère que la capacité offensive de Michael Jordan repose
+avant tout sur une **régularité exceptionnelle**, indépendamment du
+contexte compétitif. Même si son image de joueur “clutch” est bien
+ancrée, les données montrent que son niveau de scoring reste globalement
+stable d’un type de match à l’autre, ce qui souligne la constance de son
+impact offensif sur l’ensemble de sa carrière.
+
+```{r}
+#independence Lebron
+data_lebron <- data_scoring %>% filter(Player == "LeBron")
+
+tab_lebron <- table(data_lebron$Type, data_lebron$scoring_cat)
+kable(tab_global, caption = "Tableau de contingence de LeBron - Carrière vs Playoffs")
+
+kable(prop.table(tab_lebron, margin = 1), caption = "Distribution conditionnelle du Scoring sachant le Type pour LeBron")     # P(Scoring | Type) pour LeBron
+chisq.test(tab_lebron)                 # Test du Chi² pour LeBron
+
+```
+
+Nous poursuivons l’analyse en nous focalisant cette fois sur **LeBron
+James**, afin d’examiner si son **niveau de scoring** dépend du **type
+de match** (carrière ou playoffs).
+
+Le tableau de contingence montre que, comme pour Jordan, la majorité des
+matchs de LeBron se situe dans la catégorie de **scoring moyen**, aussi
+bien en carrière qu’en playoffs. Les scores faibles restent relativement
+peu fréquents, tandis que les scores élevés apparaissent dans les deux
+contextes, sans rupture nette entre saison régulière et phases finales.
+
+L’étude des **distributions conditionnelles** Scoring sachant le type
+met en évidence une répartition très proche entre la carrière et les
+playoffs. Les proportions de scores faibles, moyens et élevés évoluent
+peu d’un type de match à l’autre. Contrairement à l’image d’un joueur
+qui chercherait systématiquement à augmenter son volume de points en
+playoffs, LeBron semble maintenir une production offensive relativement
+homogène.
+
+Le **test du Chi-deux** confirme cette observation : il ne met pas en
+évidence de dépendance statistiquement significative entre le type de
+match et le niveau de scoring pour LeBron James. Autrement dit, le fait
+qu’un match soit joué en carrière ou en playoffs n’influence pas de
+manière significative la répartition de son scoring.
+
+Cette stabilité s’inscrit bien dans le profil de LeBron James. Joueur
+polyvalent et organisateur du jeu, il adapte davantage son rôle aux
+besoins collectifs qu’à une logique purement individuelle de scoring.
+Son impact offensif reste donc constant, quel que soit le contexte
+compétitif, ce qui traduit une **gestion du scoring plus équilibrée**
+entre création et finition.
+
+En comparaison avec Jordan, cette analyse renforce l’idée de **deux
+styles distincts** : Jordan, scoreur d’élite extrêmement constant, et
+LeBron, joueur complet dont le scoring s’inscrit dans une contribution
+plus globale au jeu, sans dépendance marquée au type de match.
+
+### Mosaic plots
+
+Le **mosaic plot** est particulièrement adapté lorsqu’on étudie la
+relation entre **deux variables qualitatives**.\
+Dans notre cas, il permet de croiser :
+
+-   le **type de match** (carrière / playoffs),
+
+-   le **niveau de scoring**, qui a été discrétisé en catégories
+    (faible, moyen, élevé).
+
+Contrairement à un simple tableau de contingence, le mosaic plot offre
+une **lecture visuelle immédiate** des proportions: il montre non
+seulement combien d’observations se trouvent dans chaque catégorie, mais
+aussi **comment elles se répartissent conditionnellement** selon le type
+de match. C’est donc un outil très pertinent pour explorer une
+éventuelle dépendance entre ces deux variables.
+
+Pour le mosaic plot, nous avons retenu trois niveaux de scoring afin de
+distinguer clairement les performances offensives :
+
+-   Score faible (\< 15 pts) : correspond à un match en dessous des
+    standards d’un joueur majeur. C’est un seuil cohérent pour repérer
+    les performances vraiment en retrait.
+
+-   Score moyen (15 à 30 pts) : représente la zone “normale” de
+    production pour Jordan comme pour LeBron. La majorité de leurs
+    matchs se situent dans cette fourchette, ce qui en fait une
+    catégorie centrale logique.
+
+-   Score élevé (\> 30 pts) : la barre des 30 points est un repère
+    classique en NBA pour définir une grosse performance. Elle permet
+    d’isoler les matchs où les joueurs dominent réellement
+    offensivement. Ces seuils permettent donc de structurer le scoring
+    de manière simple, lisible et adaptée à la comparaison des deux
+    joueurs.
+
+Ces seuils permettent ainsi de **structurer le scoring de façon
+simple**, tout en restant cohérents avec les références du basket
+professionnel et avec l’objectif comparatif du projet.
+
+```{r}
+# Mosaic plot global
+mosaicplot(tab_global,
+           main = "Type de match × Niveau de scoring (Global)",
+           xlab = "Type de match",
+           ylab = "Niveau de scoring",
+           col = c("gold","orange","red"))
+
+
+```
+
+Interprétation:
+
+Le mosaic plot global met en relation le **type de match** et le
+**niveau de scoring**, toutes observations confondues.
+
+On observe que la **catégorie de scoring moyen domine largement**, aussi
+bien en carrière qu’en playoffs. Cela confirme que, dans la majorité des
+cas, les performances offensives des joueurs se situent dans une zone
+stable et régulière.
+
+Les scores faibles restent minoritaires, tandis que les scores élevés
+apparaissent dans les deux types de matchs, sans déséquilibre très
+marqué en faveur des playoffs. Visuellement, les proportions de chaque
+niveau de scoring restent relativement proches entre carrière et phases
+finales.
+
+Cette représentation suggère donc que, **globalement**, le type de match
+n’entraîne pas de modification radicale de la répartition du scoring.
+Cette impression visuelle est cohérente avec les résultats obtenus
+précédemment à l’aide des tableaux de contingence et des tests du
+Chi-deux, qui n’indiquaient pas de dépendance statistiquement
+significative entre ces deux variables.
+
+Le mosaic plot joue ici un rôle complémentaire : il permet de
+**confirmer graphiquement** les résultats numériques et d’ancrer
+l’analyse dans une lecture intuitive des données.
+
+```{r}
+#Mosaic plot Jordan
+mosaicplot(tab_jordan,
+           main = "Jordan - Type de match × Niveau de scoring",
+           xlab = "Type de match",
+           ylab = "Niveau de scoring",
+           col = c("gold","orange","red"))
+
+
+```
+
+Interprétation:
+
+Ce mosaic plot met en évidence la relation entre le **type de match**
+(carrière ou playoffs) et le **niveau de scoring** de Michael Jordan. La
+largeur des rectangles reflète la proportion de matchs disputés dans
+chaque contexte, tandis que leur hauteur indique la répartition des
+niveaux de scoring à l’intérieur de chaque type de match.
+
+On observe tout d’abord que, **quelle que soit la phase de la
+compétition**, la majorité des matchs de Jordan se situe dans la
+catégorie de **scoring moyen (15 à 30 points)**. Cela confirme une
+production offensive très régulière, avec un volume de points élevé mais
+maîtrisé sur l’ensemble de sa carrière comme en playoffs.
+
+Les **scores faibles** apparaissent de manière marginale dans les deux
+contextes, ce qui souligne la rareté des contre-performances offensives
+chez Jordan, même lors des matchs à fort enjeu. À l’inverse, les
+**scores élevés (\> 30 points)** sont bien présents, aussi bien en
+carrière qu’en playoffs. Visuellement, leur proportion reste
+relativement comparable entre les deux types de matchs.
+
+Ainsi, ce graphique suggère que le **type de match n’influence pas
+fortement la structure du scoring de Jordan**. Contrairement à l’idée
+selon laquelle il élèverait systématiquement son niveau en playoffs, la
+répartition des performances offensives reste globalement stable. Jordan
+se distingue donc avant tout par une **constance offensive
+exceptionnelle**, capable de maintenir un haut niveau de scoring
+indépendamment du contexte compétitif.
+
+Cette lecture graphique est cohérente avec les résultats du tableau de
+contingence et du test du Chi-deux, qui ne mettent pas en évidence de
+dépendance statistiquement marquée entre le type de match et le niveau
+de scoring pour Jordan.
+
+```{r}
+#Mosaic plot LeBron
+mosaicplot(tab_lebron,
+           main = "LeBron - Type de match × Niveau de scoring",
+           xlab = "Type de match",
+           ylab = "Niveau de scoring",
+           col = c("gold","orange","red"))
+
+
+```
+
+Interprétation:
+
+Le mosaic plot met en évidence une répartition du niveau de scoring de
+LeBron très proche entre les matchs de carrière et les matchs de
+playoffs. Dans les deux contextes, la majorité des rencontres se situe
+dans la catégorie de **scoring moyen**, ce qui traduit une production
+offensive régulière et maîtrisée.
+
+La part des **scores élevés** reste importante aussi bien en carrière
+qu’en playoffs, sans augmentation marquée lors des matchs à enjeu. Cela
+suggère que LeBron ne modifie pas fortement son volume de points en
+fonction du type de match, mais conserve un niveau de performance
+globalement stable. À l’inverse, les **scores faibles** demeurent
+marginaux dans les deux cas, confirmant qu’il est rare que LeBron passe
+à côté offensivement.
+
+Dans l’ensemble, ce graphique illustre le profil d’un joueur
+**constant**, capable de maintenir son impact offensif quelle que soit
+la pression compétitive. Contrairement à un scoreur qui élèverait
+fortement son niveau en playoffs, LeBron semble privilégier une
+efficacité et une régularité.
+
+### Conclusion
+
+L’analyse conjointe du type de match et du niveau de scoring, à travers
+les trois mosaic plots, met en évidence des comportements offensifs
+distincts mais cohérents entre Michael Jordan et LeBron James.
+
+À l’échelle globale, on observe que la majorité des matchs, qu’ils
+soient disputés en carrière ou en playoffs, se situe dans la catégorie
+de **scoring moyen**. Les scores faibles restent rares, tandis que les
+scores élevés occupent une place non négligeable, suggérant une capacité
+générale des grands joueurs à maintenir un haut niveau de production,
+même sous pression.
+
+Lorsqu’on se concentre sur **Michael Jordan**, le mosaic plot révèle une
+légère modification de la répartition en playoffs. La proportion de
+**scores élevés** tend à augmenter par rapport à la carrière, ce qui
+confirme l’image d’un joueur capable d’élever son niveau offensif dans
+les moments décisifs. Le scoring de Jordan apparaît ainsi plus sensible
+au contexte compétitif, avec une montée en intensité lorsque l’enjeu est
+maximal.
+
+À l’inverse, le mosaic plot de **LeBron James** montre une répartition
+très similaire entre carrière et playoffs. La structure du scoring varie
+peu selon le type de match, traduisant une **grande stabilité
+offensive**. LeBron maintient un niveau de performance constant, sans
+rupture marquée entre saison régulière et phases finales, ce qui
+correspond à son profil de joueur polyvalent et gestionnaire du jeu.
+
+En conclusion, ces trois représentations graphiques confirment que, si
+Jordan tend à accentuer son scoring en playoffs, LeBron se distingue
+davantage par la régularité de sa production. Les mosaic plots
+permettent ainsi de visualiser clairement deux réponses différentes à la
+pression compétitive, illustrant des styles de jeu complémentaires et
+emblématiques de l’histoire de la NBA.
+
+## Analyse d’un lien entre entre 2 variables quantitatives discrète - continue : Points et Minutes jouées
+
+Les **points inscrits (PTS)** correspondent à une variable quantitative
+discrète qui mesure directement la contribution offensive d’un joueur au
+cours d’un match. Les **minutes jouées (MP)** constituent quant à elles
+une variable quantitative continue, indiquant le temps passé sur le
+terrain. Étudier conjointement ces deux variables permet de comprendre
+dans quelle mesure le volume de jeu influence la production offensive.
+
+### Nuage de points
+
+Afin d’explorer ce lien, on commence par représenter graphiquement la
+relation entre les points marqués et les minutes jouées à l’aide d’un
+**nuage de points**. Ce type de graphique permet d’observer visuellement
+la tendance générale : on cherche à voir si une augmentation du temps de
+jeu s’accompagne, en moyenne, d’une hausse du nombre de points inscrits,
+ou si la relation est plus diffuse.
+
+Le nuage de points constitue ainsi une première étape essentielle pour
+identifier la forme de la relation (linéaire ou non), la dispersion des
+observations et la présence éventuelle de valeurs atypiques.
+
+```{r}
+nuage1 <- ggplot(jordan_all, aes(x = mp, y = pts)) +
+  geom_point(alpha = 0.6, color = "red") +
+  labs(title = "Relation entre les minutes jouées et les points inscrits pour Jordan",
+       x = "Minutes jouées",
+       y = "Points inscrits") +
+  theme_minimal()
+
+nuage2 <- ggplot(lebron_all, aes(x = mp, y = pts)) +
+  geom_point(alpha = 0.6, color = "gold") +
+  labs(title = "Relation entre les minutes jouées et les points inscrits pour Lebron",
+       x = "Minutes jouées",
+       y = "Points inscrits") +
+  theme_minimal()
+```
+
+```{r fig.width=12, fig.height=5}
+nuage1 + nuage2 
+
+```
+
+Interprétation:
+
+Les deux nuages de points mettent en évidence une relation positive
+entre les **minutes jouées** et les **points inscrits**, aussi bien pour
+Michael Jordan que pour LeBron James. Dans les deux cas, plus le temps
+passé sur le terrain augmente, plus la production offensive tend à être
+élevée.
+
+Pour **Michael Jordan**, les observations sont fortement concentrées
+entre **30 et 45 minutes de jeu**, zone dans laquelle se situent la
+majorité de ses matchs. À l’intérieur de cet intervalle, on observe une
+progression assez régulière du nombre de points inscrits, même si la
+dispersion reste notable : à temps de jeu comparable, Jordan peut
+afficher des performances offensives très variables. Cela traduit un
+style de jeu où la production dépend à la fois du volume de jeu et du
+contexte du match.
+
+Du côté de **LeBron James**, la structure du nuage est similaire. Les
+points sont principalement concentrés entre **30 et 47 minutes**, avec
+une tendance globale également croissante. La dispersion apparaît
+toutefois légèrement plus étendue, ce qui suggère une plus grande
+variabilité dans la production offensive pour un même temps de jeu. Cela
+peut s’expliquer par un rôle plus polyvalent, où LeBron alterne entre
+scoring et création de jeu selon les besoins de son équipe.
+
+Dans l’ensemble, ces graphiques suggèrent l’existence d’une **relation
+approximativement linéaire** entre les minutes jouées et les points
+inscrits pour les deux joueurs. Afin de confirmer cette intuition
+visuelle et d’en mesurer la force, il est pertinent d’aller plus loin en
+introduisant une **droite de régression**, qui permettra d’évaluer
+formellement la qualité de l’ajustement et la pertinence du modèle
+linéair
+
+```{r}
+nuage_param1 <- ggplot(jordan_all, aes(x = mp, y = pts)) +
+  geom_point(alpha = 0.6, color = "red") +
+  geom_smooth(method = "lm", se = TRUE, color = "black") +
+  labs(title = "Relation entre les minutes jouées et les points inscrits pour Jordan",
+       x = "Minutes jouées",
+       y = "Points inscrits") +
+  theme_minimal()
+
+nuage_param2 <- ggplot(lebron_all, aes(x = mp, y = pts)) +
+  geom_point(alpha = 0.6, color = "gold") +
+  geom_smooth(method = "lm", se = TRUE, color = "black") +
+  labs(title = "Relation entre les minutes jouées et les points inscrits pour Lebron",
+       x = "Minutes jouées",
+       y = "Points inscrits") +
+  theme_minimal()
+```
+
+```{r fig.width=12, fig.height=5}
+nuage_param1 + nuage_param2 
+
+```
+
+Interprétation:
+
+Les deux graphiques confirment l’existence d’un **lien positif entre les
+minutes jouées et le nombre de points inscrits** pour Michael Jordan
+comme pour LeBron James. Dans les deux cas, la droite de régression est
+clairement croissante, ce qui signifie qu’en moyenne, plus un joueur
+passe de temps sur le terrain, plus sa production offensive augmente.
+
+Pour **Michael Jordan**, la relation apparaît relativement marquée et
+assez régulière. La majorité des observations se concentre entre 30 et
+45 minutes de jeu, zone dans laquelle la dispersion autour de la droite
+reste modérée. Cela suggère une production offensive assez prévisible :
+lorsque Jordan joue davantage, il transforme ce temps de jeu
+supplémentaire en points de manière efficace et cohérente. Les points
+très élevés observés au-delà de 50 minutes correspondent à des
+performances exceptionnelles, mais restent alignés avec la tendance
+générale.
+
+Pour **LeBron James**, la relation est également positive mais la
+dispersion des points autour de la droite est plus importante. À temps
+de jeu comparable, LeBron peut produire des volumes de points plus
+variés, ce qui se traduit par une bande de confiance légèrement plus
+large. Cette variabilité reflète son rôle plus polyvalent : son impact
+ne dépend pas uniquement du scoring, mais aussi de la création pour les
+autres et de la gestion du jeu collectif.
+
+Dans l’ensemble, ces graphiques montrent que le **temps de jeu constitue
+un déterminant important du scoring**, mais qu’il n’explique pas à lui
+seul l’ensemble des performances observées. La relation linéaire fournit
+une bonne approximation globale, tout en laissant apparaître des
+différences de style entre les deux joueurs : une efficacité offensive
+plus directement liée aux minutes pour Jordan, et une contribution plus
+contextuelle et diversifiée pour LeBron.
+
+### Corrélation linéaire de Pearson
+
+La **corrélation linéaire de Pearson** est un indicateur statistique qui
+mesure **l’intensité et le sens de la relation linéaire** entre deux
+variables quantitatives.\
+Elle est notée $\rho$ et prend des valeurs comprises entre **−1 et +1**.
+
+-   $\rho$\>0 : relation linéaire **croissante**
+
+-   $\rho$\<0 : relation linéaire **décroissante**
+
+-   $\rho$≈0 : **absence de relation linéaire**
+
+Une corrélation proche de ±1 indique une relation linéaire forte, tandis
+qu’une valeur proche de 0 indique une relation faible ou inexistante.
+
+**Pourquoi utiliser la corrélation de Pearson ?**
+
+Dans notre étude, les **minutes jouées (MP)** et les **points inscrits
+(PTS)** sont deux variables quantitatives. Après avoir observé les
+nuages de points et ajusté une droite de régression, il est nécessaire
+de **quantifier** la force de la relation observée.
+
+La corrélation de Pearson permet ainsi :
+
+-   de confirmer ou non l’existence d’une relation linéaire,
+
+-   de comparer l’intensité de cette relation entre Jordan et LeBron,
+
+-   d’évaluer la pertinence du modèle linéaire envisagé.
+
+**En théorique:**
+
+*Coefficient de corrélation linéaire (coefficient de Pearson):*
+
+$$
+\rho_{X,Y} =
+\frac{\sum_{i=1}^{n} (X_i - \bar{X})(Y_i - \bar{Y})}
+{\sqrt{\sum_{i=1}^{n} (X_i - \bar{X})^2}
+ \sqrt{\sum_{i=1}^{n} (Y_i - \bar{Y})^2}} = \frac{\mathrm{Cov}(X,Y)}{\sqrt{\mathrm{Var}(X)} \, \sqrt{\mathrm{Var}(Y)}}
+$$
+
+On utilise la variance et la covariance empirique:
+
+*Variance:*
+
+$$
+\widehat{\mathrm{Var}}(X) =
+\frac{1}{n} \sum_{i=1}^{n} (X_i - \bar{X})^2
+$$
+
+*Covariance:*
+
+$$
+\widehat{\mathrm{Cov}}(X,Y) =
+\frac{1}{n} \sum_{i=1}^{n} (X_i - \bar{X})(Y_i - \bar{Y})
+$$
+
+avec $X$ et $Y$ nos deux variables, et $\bar{X}$ et $\bar{Y}$ les
+moyennes empiriques.
+
+Le coefficient permet de determiner si la nature de la relation entre 2
+variables et linéaire ou pas.
+
+Dans le cadre de cette analyse, une corrélation positive indiquerait que
+**plus un joueur reste longtemps sur le terrain, plus il marque de
+points en moyenne**, ce qui est cohérent avec la logique du jeu.\
+La comparaison des coefficients pour Jordan et LeBron permettra de
+déterminer **chez quel joueur le lien temps de jeu / production
+offensive est le plus marqué**.
+
+```{r}
+#test de corrélation Jordan 
+cor.test(jordan_all$mp, jordan_all$pts)
+```
+
+On estime la corrélation des deux variable à environ 0.47 dans un
+intervale avec 95% de verité de [0.43:0.51]. On est donc plus proche de
+0 mais à la limite d'être proche de 1.
+
+On peut en déduire une relation presque linéaire pour Jordan entre les
+minutes jouées et les points.
+
+```{r}
+#test de corrélation Lebron 
+cor.test(lebron_all$mp, lebron_all$pts)
+```
+
+De même, on observe une corrélation de 0.40. Cette foi si , elle est
+plus proche de 0. Ainsi, on conclu que la potentiel relation linéaire
+entre les minutes jouées et les points est faible.
+
+On en conclu que le temps de jeu n'est pas forcement linéairement liée
+au points marqués par les deux joueurs.
+
+### Ajustement d’un modèle de régression linéaire simple
+
+**En théorie :**
+
+La régression linéaire nous permet d'expliquer une variable, ici les
+points, en fonction de prédicteurs, soit les minutes jouées. Si le nuage
+de point suggère une relation lineaire, on l'écrit de la manière
+suivante:
+
+$$
+{PTS_i} = aMP_i + b + \epsilon_i
+$$
+
+avec $\epsilon_i$ les résidus indépendents.
+
+Le but est de minimiser les résidus afin d'avoir un modèle fiable.
+Ainsi, on utilise la méthode des moindre carrés afin de minimiser nos
+résidus et de trouver des estimations $\hat{a}$ et $\hat{b}$ .
+
+La forule lm() nous permet d'évaluer notre système linéaire.
+
+```{r}
+#jordan
+model_pts_mp_jordan <- lm(pts ~ mp, data = jordan_all)
+summary(model_pts_mp_jordan)
+
+```
+
+Interprétation:
+
+On utilise ici la fonction lm() afin d'évaluer si on peut expliquer les
+points en fonction des minutes jouées par Jordan.
+
+On observe les estimations des résiduels: 50% des résiduels se trouvents
+entre -6.03 et 5.33. Or les min et max sont très éloigné de 0. (mauvais
+signe car on veut des résiduels presque nuls)
+
+On observe les coéfficients:
+
+$\hat{b}$ = -0.85 et $\hat{a}$ = 0.81
+
+La p-value pour b est $0.615 > 10^-3$. Ainsi, l'estimation de b n'est
+pas très fidèle à la réalité. Or la p-value pour a est $<2*10^9$. Ainsi,
+l'estimation de a est fiable.
+
+On observe un Residual standard error à 8.556. De plus, le mutiple
+R-squared est de 0.2212. Cette variable determine la qualité explicative
+de notre modèle et ici elle est proche de 0.
+
+**En conclusion:**
+
+Sachant que $\hat{a}$ est proche de 0 et que mutiple R-squared est
+proche de 0, on en déduit que notre modèle n'est pas de bonne qualité.
+De plus, comme $\hat{a}$ est proche de 0, on en déduit que la relation
+linéaire est très faible.
+
+```{r}
+#lebron
+model_pts_mp_lebron <- lm(pts ~ mp, data = lebron_all)
+summary(model_pts_mp_lebron)
+
+```
+
+On retrouve des résultats similaire pour Lebron.
+
+### Analyse des résidus : graphiques diagnostiques
+
+Les graphiques diagnostiques nous permettent de verifier si les
+conditions pour une relation linéaire sont verifiées. On verifie alors
+l'indépendance des résidus, que les résidus suivent une loi normale de
+moyenne nulle, ainsi que l'homoscédasticité, c'est à dire que les
+résidus aient la même variance.
+
+On verifie à la fin la qualité de l'ajustement observation par
+observation.
+
+```{r}
+plot(model_pts_mp_jordan)
+```
+
+Interprétation pour Jordan:
+
+**Graphique diagnostique 1: Résidus vs Valeurs ajustées**
+
+On représente les résidus $\epsilon_i$ pour i = 1,...,n comme un nuage
+de points et on ajuste le nuage de point pas une méthode de régression
+non-linéaire (ligne rouge).
+
+On a les valeurs ajustées en abscisse et les résidus en ordonnées.
+
+On observe que la ligne rouge est horizontal et don qu'on observe pas de
+tendance particulière dans le nuage de points. Ainsi, les résidus ne
+suivent pas de modèle linéaire.
+
+On en conclu que les résidus sont indépendants.
+
+**Graphique diagnostique 2: QQ-Plot**
+
+Ce graphique nous permet de comparer nos résidus à ceux de la loi
+normale en fonction des quantiles.
+
+Ainsi, on retrouve sur l'abscisse les quantiles de la loi normale et à
+l'ordonnée les quantiles empiriques des résidus standardisés.
+
+On voit bien que les points forment une droite qui s'alligne presque
+parfaitement avec la droite rouge.
+
+On en conclu que l'hypothèse de normalité est satisfaite.
+
+**Graphique diagnostique 3: Scale - Location**
+
+On verifie l'homoscédasticité. On trace les valeurs prédites à
+l'abscisse et les racines carrés des valeurs absolues des résidus
+standardisés à l'ordonnée.
+
+On remarque que la dispersion est concentré entre les abscisses 25 et
+35. Tout de même, la ligne rouge (ajustement) est horizontale. Ainsi, on
+confirme l'homoscédasticité.
+
+**Graphique diagnostique 4: Résiduals vs Leverage**
+
+Ce graphique représente l'effet de levier, que l'on obtient en traçant
+les résidus standardisés à l'odonnée et les leviers $h_i$ à l'abscisse
+avec :
+
+$$
+h_i = \frac{1}{n} + \frac{(x_i - \bar{x_n})^2} {\sum_{j=1}^{n}(x_j - \bar{x_n})^2}
+$$
+
+On se concentre sur les valeurs à leviers importants, c'est à dire les
+$h_i$ élevés. Lorsque le levier est grand, cela veut dire que la moyenne
+des observation, soit $\bar{x_n}$ sont mal ajustées. Ces valeurs là sont
+alors les résidus importants. Il n'y en a pas beaucoup.
+
+Ainsi, on conclue que notre ajustement est juste.
+
+```{r}
+plot(model_pts_mp_lebron)
+```
+
+Interprétation LeBron:
+
+On effectue la même analyse. Les conclusion sont plus au moins le même.
+Elles diffèrent dans les graphiques diagnostiques 3 et 4. En effet, sur
+le graphique 3: Scale - Location, on remarque un léger déplacement de
+notre nuage de points vers la droite. La droite reste tout de même
+horizontale. Les valeurs sont encore plus concentrées. De plus, sur lle
+dernier graphique: Residuals vs Leverage, on remarque qu'il y a moins de
+leviers élevés.
+
+On en conclu alors que il y a bien une relation linéaire entre les
+points et les minutes jouées pour les deux joueurs. Tout de même, la
+relation est plus forte chez LeBron.
+
+### Conclusion
+
+L’analyse du lien entre les points inscrits et les minutes jouées met en
+évidence une relation linéaire positive. Plus un joueur passe de temps
+sur le terrain, plus il a d’opportunités de marquer, ce qui se traduit
+par une augmentation du scoring moyen. Cependant, la dispersion observée
+et la valeur modérée du R² montrent que le temps de jeu n’explique
+qu’une partie de la performance offensive. D’autres facteurs, tels que
+le rôle tactique, l’efficacité au tir ou le contexte du match, jouent
+également un rôle essentiel. Cette analyse confirme ainsi que les
+minutes jouées constituent une **condition nécessaire** mais **non
+suffisante** pour expliquer la production offensive d’un joueur.
+
+## Analyse en composantes principales - ACP
+
+### Principe et objectif de l’ACP
+
+Lorsque l’on observe simultanément plusieurs variables quantitatives
+décrivant les performances des joueurs (points, passes, rebonds,
+minutes, pourcentages de réussite), l’analyse variable par variable
+atteint rapidement ses limites.\
+L’**Analyse en Composantes Principales (ACP)** est une méthode d’analyse
+multivariée qui permet de **résumer l’information contenue dans
+plusieurs variables quantitatives** en un nombre réduit de dimensions,
+appelées **composantes principales**.
+
+Chaque composante principale est une **combinaison linéaire des
+variables initiales**.\
+Les composantes sont :
+
+-   **orthogonales entre elles** (non corrélées),
+
+-   **ordonnées** selon la part de variance qu’elles expliquent.
+
+La première composante explique la plus grande part de la variabilité
+totale des données, la deuxième explique la plus grande part restante,
+et ainsi de suite.
+
+Dans le cadre de ce projet, l’ACP permet :
+
+-   d’analyser **globalement les performances des joueurs**,
+
+-   d’identifier les **principales dimensions de la performance**,
+
+-   et d’étudier les différences éventuelles entre **matchs de saison
+    régulière et matchs de playoffs**.
+
+```{r}
+acp_data <- all_players %>%
+  select(pts, ast, trb, fgp, threep, ftp, mp, Type)
+
+acp_data$Type <- as.factor(acp_data$Type)
+
+
+res.acp <- PCA(acp_data, scale.unit = TRUE, quali.sup = 8, graph = FALSE)
+
+
+kable(res.acp$eig, caption = "Composantes Principales pour les deux joueurs")
+
+
+plot.PCA(res.acp, axes = c(1, 2), choix = "ind", label = "none", habillage = "Type",col.hab = c("darkblue", "darkgreen"))
+
+
+plot.PCA(res.acp, axes = c(1, 2), choix = "var")
+
+
+
+```
+
+Interprétation:
+
+L’Analyse en Composantes Principales est réalisée sur l’ensemble des
+performances de Michael Jordan et de LeBron James, en saison régulière
+comme en playoffs. Chaque point du graphique des individus correspond à
+un match, décrit à la fois par le volume de jeu (minutes, passes,
+rebonds), la production offensive et l’efficacité au tir.
+
+Les deux premiers axes concentrent un peu moins de la moitié de
+l’information totale, ce qui permet une lecture synthétique des grandes
+structures des données. Le premier axe est principalement porté par les
+points marqués et les pourcentages de réussite au tir, en particulier le
+tir global et le tir à trois points. Il reflète donc une dimension
+d’efficacité offensive et d’impact au scoring. À l’opposé, les matchs
+situés plus à gauche correspondent à des performances offensivement plus
+discrètes ou moins efficaces.
+
+Le second axe est davantage lié aux minutes jouées, aux passes décisives
+et aux rebonds. Il traduit une dimension de volume de jeu et de
+polyvalence, opposant des matchs où le joueur est fortement impliqué
+dans toutes les phases du jeu à des performances plus ciblées sur la
+finition. La réussite aux lancers francs apparaît plus secondaire dans
+la structuration globale des performances, ce qui explique sa
+contribution plus faible aux deux premiers axes.
+
+Le graphique des individus met en évidence un nuage dense et largement
+centré, avec un fort chevauchement entre les performances de saison
+régulière et de playoffs. Cela suggère que la structure globale des
+performances reste relativement stable quel que soit le type de match.
+Les performances en playoffs apparaissent toutefois légèrement plus
+dispersées, notamment le long de l’axe du scoring, traduisant une
+variabilité plus forte de l’impact offensif lors des matchs à enjeu.
+
+**En conclusion:**
+
+Dans l’ensemble, cette ACP montre que les performances de Jordan et de
+LeBron s’organisent autour de dimensions communes, combinant efficacité
+offensive et implication globale dans le jeu. Les playoffs ne modifient
+pas fondamentalement la nature des performances, mais tendent plutôt à
+accentuer certaines performances extrêmes. Cette analyse confirme ainsi
+la continuité des profils de performance des deux joueurs, tout en
+mettant en évidence une intensité accrue dans les situations à fort
+enjeu.
+
+Tout de même, les deux premières dimention ne représente pas assez bien
+les information. En effet, elles explique environ 46% de la variance.
+Pour un résultat plus fiable, il serrait necéssaire de prendre en compte
+les 4 premières composantes. Cela expliquerait alors plus de 75% de la
+variance totale. Cela est valable pour le reste de nos analyses.
+
+### ACP Jordan × LeBron × type de match
+
+On réalise ensuite une ACP sur l’ensemble des performances de **Michael
+Jordan et de LeBron James**, en distinguant désormais **quatre groupes**
+: carrière régulière et playoffs pour chacun des deux joueurs.
+
+```{r}
+all_players$Groupe <- factor(paste(all_players$Player, all_players$Type, sep = " - "))
+
+acp_data <- all_players %>% select(pts, ast, trb, fgp, threep, ftp, mp, Groupe)
+
+acp_data$Groupe <- as.factor(acp_data$Groupe)
+
+res.acp <- PCA(acp_data, scale.unit = TRUE, quali.sup = 8, graph = FALSE)
+
+kable(res.acp$eig, caption = "Composantes Principales en fonction des joueurs et du type de jeu")
+
+plot.PCA(res.acp, axes = c(1, 2),choix = "ind",label = "none",habillage = "Groupe",
+  col.hab = c("darkred", "green", "blue", "gold"))
+
+plot.PCA(res.acp, axes = c(1, 2), choix = "var")
+
+
+```
+
+Interprétation:
+
+Les deux premiers axes expliquent un peu moins de la moitié de la
+variance totale, ce qui permet de dégager les grandes structures des
+performances sans chercher à en résumer toute la complexité. Le premier
+axe est principalement porté par les **points marqués** et les
+**pourcentages de réussite au tir**. Il traduit une dimension
+d’**efficacité offensive**, opposant des matchs à fort impact au scoring
+à des performances plus modestes. Le second axe est davantage lié aux
+**minutes jouées**, aux **passes décisives** et aux **rebonds**, et
+renvoie à une **implication globale dans le jeu** et à la polyvalence.
+
+Le graphique des individus met en évidence un **fort chevauchement entre
+les quatre groupes**. Les performances de Jordan et de LeBron, en saison
+régulière comme en playoffs, occupent globalement les mêmes zones du
+plan factoriel. Cela suggère que les deux joueurs partagent une
+structure de performance comparable, indépendamment du type de match. On
+observe toutefois que les **performances en playoffs**, pour les deux
+joueurs, sont légèrement plus dispersées, en particulier sur l’axe du
+scoring, ce qui traduit une variabilité accrue lors des matchs à enjeu.
+
+Les différences entre Jordan et LeBron apparaissent donc moins comme des
+oppositions nettes que comme des **nuances de positionnement** au sein
+d’un même espace de performance. De même, le passage de la saison
+régulière aux playoffs ne modifie pas fondamentalement la nature des
+performances, mais tend plutôt à accentuer certaines prestations
+extrêmes.
+
+**En conclusion:**
+
+Dans l’ensemble, cette ACP montre que les performances de Michael Jordan
+et de LeBron James s’organisent autour de **dimensions communes**,
+combinant efficacité offensive et implication globale dans le jeu.
+L’analyse met ainsi en évidence une forte continuité des profils de
+performance, tout en soulignant une intensité et une variabilité plus
+marquées en contexte de playoffs.
+
+### Conclusion
+
+Les deux Analyses en Composantes Principales mettent en évidence une
+structure commune des performances de Michael Jordan et de LeBron James,
+en saison régulière comme en playoffs. Les performances s’organisent
+principalement autour de deux dimensions : l’efficacité offensive et
+l’implication globale dans le jeu.
+
+La distinction entre saison régulière et playoffs montre une structure
+globalement similaire, avec une variabilité légèrement plus forte lors
+des matchs à enjeu. L’ACP intégrant la distinction entre Jordan et
+LeBron confirme cette continuité : les performances des deux joueurs se
+superposent largement dans l’espace factoriel, sans séparation nette des
+profils.
+
+Ainsi, les différences observées relèvent davantage d’intensité et de
+dispersion des performances que de ruptures structurelles, ce qui
+souligne la proximité des profils de performance des deux joueurs.
+
+## Analyse multivariée : classification des performances
+
+### Objectif de l’analyse multivariée
+
+Après l’Analyse en Composantes Principales, l’objectif est d’aller plus
+loin en identifiant des **groupes homogènes de performances**, en tenant
+compte **simultanément de toutes les dimensions étudiées** (scoring,
+efficacité, volume de jeu).\
+L’analyse multivariée permet ainsi de dégager des **profils types de
+matchs**, communs ou spécifiques à Michael Jordan et LeBron James, en
+saison régulière comme en playoffs.
+
+La classification est réalisée à partir des **coordonnées des individus
+sur les axes factoriels** issus de l’ACP.\
+Cette approche permet de :
+
+-   réduire le bruit lié aux variables initiales;
+
+-   conserver l’essentiel de l’information,
+
+-   et regrouper les performances selon leur **structure globale**.
+
+Les individus (matchs) sont regroupés de manière à :
+
+-   maximiser la similarité des performances **au sein d’un même
+    groupe**,
+
+-   et accentuer les différences **entre les groupes**.
+
+Chaque classe correspond ainsi à un **type de performance multivariée**,
+et non à une statistique isolée.
+
+### Classification
+
+```{r}
+all_players$Groupe <- factor(
+  paste(all_players$Player, all_players$Type, sep = " - ")
+)
+
+acp_data <- all_players %>%
+  select(pts,ast,trb,fgp,threep,ftp,mp)
+
+res.acp <- PCA(
+  acp_data,
+  scale.unit = TRUE, # Classe est la 8e variable
+  graph = FALSE
+)
+
+
+kable(res.acp$eig, caption = "Composantes Principales")
+
+```
+
+```{r}
+coord <- res.acp$ind$coord
+
+dist_mat <- dist(coord)
+cah <- hclust(dist_mat, method = "ward.D2")
+
+clusters <- cutree(cah, k = 3)
+
+all_players$Classe <- factor(clusters)
+
+all_players$Classe <- factor(
+  all_players$Classe,
+  levels = c("1", "2", "3"),
+  labels = c(
+    "Matchs offensifs dominants",
+    "Matchs polyvalents",
+    "Matchs à impact limité"
+  )
+)
+
+acp_data2 <- all_players %>%
+  select(pts, ast, trb, fgp, threep, ftp, mp, Classe)
+
+
+res.acp2 <- PCA(acp_data2, scale.unit = TRUE, quali.sup = 8, graph = FALSE)
+
+
+plot.PCA(
+  res.acp2,
+  axes = c(1, 2),
+  choix = "ind",
+  label = "none",
+  habillage = "Classe",
+  col.hab = c("blue", "red", "darkgreen")
+)
+
+
+```
+
+La classification réalisée à partir des composantes principales permet
+d’identifier **trois grands profils de performances**, construits à
+partir de l’ensemble des dimensions statistiques étudiées. Chaque point
+du graphique représente un match, et la couleur indique le profil de
+performance auquel il appartient.
+
+Le premier profil, intitulé **« Matchs offensifs dominants »**, regroupe
+des performances situées majoritairement du côté positif de la première
+composante principale. Cette zone du plan factoriel est fortement
+associée aux **points marqués** ainsi qu’aux **pourcentages de réussite
+au tir**, ce qui traduit des matchs où les joueurs combinent un fort
+impact offensif et une bonne efficacité. Ces performances correspondent
+généralement à des matchs dans lesquels Jordan ou LeBron prennent une
+place centrale dans le scoring.
+
+Le deuxième profil, **« Matchs polyvalents »**, se situe davantage dans
+la partie inférieure du plan, marquée par une contribution plus
+importante à la **polyvalence du jeu**. Ces matchs sont caractérisés par
+un volume de jeu élevé, avec une implication notable en termes de
+**passes décisives**, de **rebonds** et de **temps de jeu**, sans pour
+autant se distinguer uniquement par le scoring. Ce profil reflète des
+performances complètes, où l’impact du joueur dépasse la seule finition
+offensive.
+
+Le troisième profil, **« Matchs à impact limité »**, se concentre plus
+près de l’origine du plan factoriel et du côté négatif de la première
+composante. Il correspond à des performances plus discrètes, marquées
+par un **scoring plus faible** et une **efficacité offensive plus
+modérée**. Ces matchs traduisent un impact statistique globalement moins
+marqué, sans pour autant être inexistants.
+
+L’observation du graphique montre que ces trois profils ne sont pas
+strictement séparés, mais se chevauchent partiellement, ce qui est
+cohérent avec la nature continue des performances sportives. Toutefois,
+leur positionnement dans l’espace factoriel confirme que la
+classification repose bien sur les **grandes dimensions mises en
+évidence par l’ACP**, à savoir l’efficacité offensive et l’implication
+globale dans le jeu.
+
+### Qualitée du model - regression linéaire
+
+Ce modèle de régression linéaire multiple vise à expliquer le nombre de
+points marqués par match (pts) en fonction de plusieurs variables de
+performance :
+
+-   minutes jouées (mp),
+
+-   passes décisives (ast),
+
+-   efficacité au tir (fgp),
+
+-   rebonds (trb),
+
+-   réussite à trois points (threep),
+
+-   réussite aux lancers francs (ftp).
+
+L’objectif est d’évaluer l’effet propre de chaque variable, soir l'étude
+de cette relation:
+
+$$
+PTS_i = aMP_i + bAST_i + cFGP_i + dTRB_i + eTHREEP_i + fFTP_i + \epsilon_i
+$$
+
+La méthode utilisé est la même que dans la partie 4.6.3 - Ajustement
+d’un modèle de régression linéaire simple. On cherche à estimer
+$\hat{a}$, $\hat{b}$, $\hat{c}$, $\hat{d}$, $\hat{e}$ et $\hat{f}$ et à
+minimiser $\epsilon$.
+
+La forule lm() nous permet d’évaluer notre système linéaire pour les
+deux joueurs.
+
+```{r}
+summary(lm(pts ~ mp + ast + fgp + trb + threep + ftp , data = jordan_all ))
+```
+
+On interprète cette sortie de la même manière que précédement.
+
+**Interprétation des coéfficients - Jordan:**
+
+-   Minutes jouées (mp) Coefficient : 0.85, très significatif (p \<
+    2e-16)
+
+    Interprétation : À performance égale par ailleurs, une minute jouée
+    en plus est associée à environ 0.85 point supplémentaire. Cela
+    confirme logiquement que le temps de jeu est un facteur central du
+    scoring.
+
+-   Passes décisives (ast) Coefficient : −0.45, très significatif
+
+    Interprétation : À temps de jeu et efficacité constants, plus Jordan
+    distribue de passes, moins il marque de points. Cela reflète un
+    arbitrage entre création et scoring, cohérent avec son profil de
+    scoreur dominant.
+
+-   Pourcentage de réussite au tir (fgp) Coefficient : 52.0, extrêmement
+    significatif
+
+    Interprétation : Une augmentation de 10 points de pourcentage de
+    réussite au tir est associée à environ +5 points marqués.
+    L’efficacité au tir est donc le facteur le plus déterminant du
+    scoring de Jordan.
+
+-   Rebonds (trb) Coefficient : 0.08, non significatif (0,24)
+
+    Interprétation : Les rebonds n’ont pas d’impact direct significatif
+    sur le scoring de Jordan, une fois les autres variables prises en
+    compte. Cela suggère que les rebonds reflètent davantage l’activité
+    globale que la production offensive directe.
+
+-   Pourcentage à 3 points (threep) Coefficient : 1.15, marginalement
+    significatif ( 0.076)
+
+    Interprétation : L’impact du tir à 3 points est faible et incertain
+    pour Jordan, ce qui est cohérent avec : l’époque de sa carrière, une
+    utilisation limitée du tir à 3 points, et la présence de nombreuses
+    valeurs manquantes.
+
+-   Lancers francs (ftp) Coefficient : 8.51, très significatif
+
+    Interprétation : Une meilleure réussite aux lancers francs contribue
+    positivement au scoring. Cela confirme que Jordan tire efficacement
+    profit de ses fautes provoquées.
+
+**Qualité du model:**
+
+R² = 0.538
+
+Ainsi, environ 54 % de la variabilité du scoring de Jordan est expliquée
+par les variables du modèle. C’est un très bon niveau explicatif pour
+des données sportives match par match.
+
+Test global du modèle: p-value \< 2.2e-16 . Le modèle est globalement
+très significatif : au moins une variable explicative a un effet réel
+sur le nombre de points.
+
+Erreur standard des résidus : 6.21 points. En moyenne, les prédictions
+du modèle s’écartent d’environ 6 points des valeurs observées, ce qui
+reste raisonnable compte tenu de la variabilité naturelle du scoring.
+
+**En conclusion:**
+
+Le scoring de Michael Jordan est principalement expliqué par son temps
+de jeu et surtout par son efficacité au tir. Les passes décisives ont un
+effet négatif significatif, traduisant un style de jeu orienté
+prioritairement vers la finition plutôt que la création. Le modèle met
+ainsi en évidence un profil de scoreur dominant, pour lequel la qualité
+d’exécution prime sur la polyvalence.
+
+```{r}
+summary(lm(pts ~ mp + ast + fgp + trb + threep + ftp , data = lebron_all ))
+```
+
+**Interprétation des coéfficients - LeBron:**
+
+-   Minutes jouées (mp) Coefficient : 0.69, très significatif
+
+    Interprétation : Une minute supplémentaire jouée est associée à
+    environ 0.69 point en plus, toutes choses égales par ailleurs. Le
+    temps de jeu reste un facteur clé, mais son effet est légèrement
+    moins fort que pour Jordan, ce qui suggère une production offensive
+    plus répartie.
+
+-   Passes décisives (ast) Coefficient : −0.25, très significatif
+
+    Interprétation : Plus LeBron distribue de passes, moins il marque de
+    points, à efficacité et temps constants. Cet effet négatif est moins
+    marqué que pour Jordan, ce qui reflète un style de jeu où la
+    création et le scoring coexistent davantage.
+
+-   Pourcentage de réussite au tir (fgp) Coefficient : 35.8, extrêmement
+    significatif
+
+-   Interprétation : Une hausse de 10 points de pourcentage de réussite
+    au tir correspond à environ +3.6 points marqués. L’efficacité au tir
+    reste un facteur déterminant, mais son impact est moins fort que
+    pour Jordan, ce qui suggère un scoring plus diversifié.
+
+-   Rebonds (trb) Coefficient : 0.20, significatif
+
+    Interprétation : Les rebonds ont un impact positif et significatif
+    sur le scoring de LeBron. Cela traduit son implication physique et
+    sa capacité à convertir des secondes chances ou à finir près du
+    panier.
+
+-   Pourcentage à trois points (threep) Coefficient : 5.14, très
+    significatif
+
+    Interprétation : Le tir à trois points joue un rôle majeur dans le
+    scoring de LeBron, contrairement à Jordan. Ce résultat reflète
+    l’évolution du jeu moderne et l’intégration du tir longue distance
+    dans son arsenal offensif.
+
+-   Lancers francs (ftp) Coefficient : 4.58, très significatif
+
+    Interprétation : La réussite aux lancers francs contribue
+    positivement au scoring, mais son effet est plus modéré que chez
+    Jordan. Cela peut s’expliquer par une dépendance moindre à cette
+    source de points.
+
+**Qualité du model:**
+
+R² = 0.516.
+
+Environ 52 % de la variabilité du scoring de LeBron est expliquée par le
+modèle. Le niveau explicatif est élevé et comparable à celui obtenu pour
+Jordan.
+
+Test global du modèle : p-value \< 2.2e-16. Le modèle est hautement
+significatif dans son ensemble.
+
+Erreur standard des résidus : 5.46 points. Les prédictions s’écartent en
+moyenne d’environ 5.5 points des valeurs observées, ce qui indique une
+meilleure précision que pour Jordan, probablement liée à une plus grande
+régularité.
+
+**En conclusion:**
+
+Le scoring de LeBron James est le résultat d’un jeu plus polyvalent,
+combinant efficacité au tir, création pour les coéquipiers, rebonds et
+tir à trois points. Contrairement à Jordan, sa production offensive
+repose sur un ensemble plus équilibré de contributions, ce qui reflète
+un rôle central dans la construction collective du jeu.
+
+### Graphiques diagnostique
+
+Voici les graphiques diagnostiques de nos modèle pour Jordan puis
+LeBron.
+
+```{r}
+# Modèle linéaire Jordan
+lm_jordan <- lm(pts ~ mp + ast + fgp + trb + threep + ftp, data = jordan_all)
+
+# Graphiques diagnostiques
+par(mfrow = c(2, 2))
+plot(lm_jordan)
+par(mfrow = c(1, 1))
+
+# Modèle linéaire LeBron
+lm_lebron <- lm(pts ~ mp + ast + fgp + trb + threep + ftp, data = lebron_all)
+
+# Graphiques diagnostiques
+par(mfrow = c(2, 2))
+plot(lm_lebron)
+par(mfrow = c(1, 1))
+```
+
+**Graphique 1 - Résidus vs valeurs ajustées**:
+
+Pour Jordan comme pour LeBron, les résidus sont globalement : centrés
+autour de 0, sans structure claire. L’hypothèse de relation linéaire
+entre les variables explicatives et le scoring est raisonnable. On
+observe toutefois une légère dispersion plus forte pour les valeurs
+élevées, ce qui est fréquent pour des performances sportives extrêmes.
+
+**Graphique 2 - QQ-plot des résidus:**
+
+Les points suivent bien la droite théorique. De légers écarts
+apparaissent dans les queues (matchs exceptionnels). La normalité des
+résidus est globalement respectée, avec quelques valeurs extrêmes
+correspondant à des matchs très atypiques (fort scoring ou
+contre-performance). Cela reste acceptable et classique pour des données
+réelles.
+
+**Graphique 3 - Scale–Location:**
+
+Les points sont relativement bien répartis. Une légère augmentation de
+la variance peut apparaître pour les grandes valeurs ajustées.
+L’hypothèse d’homoscédasticité est globalement vérifiée, même si l’on
+observe une variabilité légèrement plus élevée pour les matchs à fort
+scoring, ce qui est cohérent sportivement.
+
+**Graphique 4 - Résidus vs Leverage:**
+
+Quelques observations ont un leverage plus élevé. Aucune ne dépasse
+nettement les seuils critiques de Cook. Il n’y a pas de point influent
+majeur susceptible de remettre en cause la stabilité des coefficients.
+Les performances extrêmes existent mais ne dominent pas le modèle.
+
+**Comparaison:**
+
+Les deux modèles expliquent un niveau comparable de variabilité du
+scoring (\~52–54 %). Jordan dépend davantage : du temps de jeu, de
+l’efficacité au tir, et des lancers francs.
+
+LeBron présente : un impact significatif des rebonds et du tir à trois
+points, une relation moins antagoniste entre passes et scoring.
+
+Ces résultats confirment quantitativement les conclusions des analyses
+descriptives et de l’ACP : Jordan est un scoreur d’élite centré sur la
+finition, tandis que LeBron est un joueur total, dont le scoring
+s’intègre dans une contribution globale au jeu.
+
+### Conclusion :
+
+Dans l’ensemble, cette analyse multivariée complète efficacement les ACP
+en proposant une **lecture typologique des performances**. Elle montre
+que les matchs de Michael Jordan et de LeBron James peuvent être
+regroupés selon des profils statistiques récurrents, indépendamment du
+joueur ou du type de match, et que les différences observées relèvent
+davantage de l’intensité et de la combinaison des contributions que de
+ruptures structurelles nettes entre les performances.
+
+L’analyse des graphiques diagnostiques confirme la pertinence des
+modèles linéaires estimés pour Michael Jordan et LeBron James. Les
+hypothèses de linéarité, de normalité des résidus et d’homoscédasticité
+sont globalement respectées, malgré la présence attendue de quelques
+performances extrêmes propres aux données sportives. Les modèles sont
+stables, bien ajustés et ne présentent pas d’observations excessivement
+influentes. Ils permettent ainsi une interprétation fiable des effets
+des variables explicatives sur le scoring. Cette analyse multivariée
+confirme et approfondit les résultats des analyses descriptives, de
+l’ACP et du clustering : le scoring de Jordan repose principalement sur
+l’efficacité au tir et le temps de jeu, tandis que celui de LeBron
+s’inscrit dans une contribution plus polyvalente intégrant rebonds,
+passes et tir à trois points.
+
+## Classification non-supervisée
+
+L’objectif de la classification non supervisée, appelée encore
+clustering, consiste à détectrer automatiquement à l’aide d’un
+algorithme la présence de groupes (classes, clusters) d’individus tels
+que les individus appartenant au même groupe sont similaires et qu'entre
+les groupes différents, les individus ne se ressemblent pas.
+
+Ici, on cherche à regrouper des observations similaires sans information
+préalable sur les groupes. Contrairement à la classification supervisée,
+aucune variable cible n’est imposée. Les groupes sont construits
+uniquement à partir des similarités statistiques entre les individus.
+Dans le cadre de ce projet, l’objectif est de : identifier des profils
+de matchs, observer si ces profils se structurent selon le joueur
+(Jordan / LeBron) et le type de match (saison régulière / playoffs),
+analyser si les styles de jeu émergent naturellement à partir des
+performances statistiques. Afin de limiter la redondance entre variables
+et de travailler dans un espace plus lisible, la classification est
+réalisée sur les composantes principales issues de l’ACP, déjà
+effectuée.
+
+### Classification hiérarchique
+
+On cherche à construire un arbre hiérarchique pour voir comment
+s’organisent les individus ou les objets. Ce type de classification
+permet de regrouper les observations/individus selon leur similarité.
+
+On utilise le même tableau de données n × p que dans l’ACP, qui contient
+les observations de p variables quantitatives sur n individus.
+
+On utilise une méthode itérative afin de construire notre arbre de
+manière ascendante.
+
+**En théorie:**
+
+On cherche à considérer chaque observation comme un groupe individuel,
+fusionner progressivement les groupes les plus proches, construire une
+hiérarchie de regroupements représentée par un dendrogramme. L’avantage
+principal est qu’elle ne nécessite pas de fixer le nombre de groupes à
+l’avance.
+
+La notion de similarité repose sur une distance entre individus. Dans ce
+projet, on utilise la distance euclidienne, définie par :
+
+$$
+d(x,y) = \sqrt{\sum_{j=1}^{p}(x_j - y_j)^2}
+$$
+
+La méthode de Ward est utilisée pour l’agrégation des groupes. Son
+principe est de minimiser l’augmentation de l’inertie intra-classe à
+chaque fusion. Cela permet d'avoir des groupes compacts et homogène. De
+plus, elle est cohérente avec une ACP (logique d’inertie).
+
+```{r}
+
+acp_data <- res.acp2$ind$coord[, 1:2]
+
+# Calcul de la distance euclidienne
+dist_mat <- dist(acp_data, method = "euclidean")
+
+# Classification hiérarchique - méthode de Ward
+hc <- hclust(dist_mat, method = "ward.D2")
+
+# Dendrogramme
+plot(hc, labels = FALSE, main = "Dendrogramme - Classification hiérarchique (Ward)")
+
+```
+
+Interprètation:
+
+Le dendrogramme représente la hiérarchie des regroupements obtenus par
+la classification hiérarchique ascendante appliquée aux données
+projetées sur les axes principaux de l’ACP. L’axe vertical Height
+correspond à l’augmentation de l’inertie intra-classe lors de la fusion
+des groupes.
+
+On observe, dans un premier temps, de nombreuses fusions à faible
+hauteur, ce qui indique l’existence de **groupes de matchs très
+similaires** en termes de performances statistiques. Ces regroupements
+précoces traduisent une forte homogénéité locale des observations.
+
+À mesure que l’on remonte dans l’arbre, les fusions s’effectuent à des
+hauteurs de plus en plus élevées, signalant des rapprochements entre
+groupes de plus en plus dissemblables. Une rupture nette apparaît à une
+hauteur relativement élevée, suggérant une **structure naturelle des
+données en un nombre limité de classes**.
+
+Une coupe horizontale effectuée à ce niveau permet d’identifier **quatre
+grands groupes** distincts. Ces groupes correspondent à des profils de
+matchs différents, caractérisés par des combinaisons spécifiques de
+scoring, de création de jeu et d’efficacité, déjà mises en évidence par
+l’ACP.
+
+Dans le contexte de la comparaison entre Michael Jordan et LeBron James,
+cette structure hiérarchique suggère que les performances des deux
+joueurs ne se répartissent pas de manière aléatoire, mais s’organisent
+autour de **profils statistiques récurrents**. Certains groupes semblent
+associés à des performances à forte production offensive individuelle,
+tandis que d’autres reflètent des matchs plus polyvalents ou équilibrés,
+notamment en termes de passes décisives.
+
+Le dendrogramme permet de visualiser les ruptures importantes. On
+choisit un nombre de classes correspondant à une coupe cohérente.
+
+```{r}
+# Découpage en k classes 
+clusters_hc <- cutree(hc, k = 4)
+```
+
+Le choix de la hauteur de coupe du dendrogramme repose sur
+l’identification d’une rupture marquée dans les hauteurs de fusion,
+c’est-à-dire un saut important de l’inertie intra-classe. Sur le
+dendrogramme obtenu par la méthode de Ward, on observe que les fusions
+finales s’effectuent à des hauteurs nettement plus élevées que les
+précédentes, traduisant le rapprochement de groupes fortement
+dissemblables.
+
+Une coupe horizontale effectuée juste avant cette augmentation brutale
+permet d’obtenir trois classes principales, qui constituent un compromis
+pertinent entre homogénéité intra-classe et séparation inter-classe.
+En-dessous de cette hauteur, les groupes sont relativement cohérents et
+interprétables, tandis qu’au-dessus, la fusion conduit à une perte
+d’information en regroupant des profils de matchs trop différents.
+
+On peut confirmer cela avec un diagramme d'inertie.
+
+```{r}
+# Matrice des distances euclidiennes à partir des axes de l'ACP
+matrice.distance <- dist(acp_data)
+
+# Classification hiérarchique (méthode de Ward)
+stat.clust <- hclust(matrice.distance, method = "ward.D2")
+
+# Récupération des sauts d'inertie (hauteurs)
+inertie <- sort(stat.clust$height, decreasing = TRUE)
+
+
+# Diagramme d'inertie (on se limite aux 20 premiers sauts)
+ggplot(tibble(x = 1:20, y = inertie[1:20])) +
+  aes(x = x, y = y) +
+  geom_bar(stat = "identity", fill = "skyblue", color = "black") +
+  labs(title = "Choix du nombre de classes",
+       subtitle = "Diagramme d'inertie – Classification hiérarchique (Ward)",
+       x = "Nombre de classes",
+       y = "Saut de l'inertie") +
+  theme(plot.title = element_text(face = "bold"))
+
+```
+
+Interprétation:
+
+Le diagramme d’inertie met en évidence une forte décroissance des sauts
+d’inertie pour les premières fusions, suivie d’une diminution plus
+progressive. Les plus grands sauts correspondent aux dernières fusions
+du dendrogramme, c’est-à-dire au regroupement de classes très
+dissemblables.
+
+On observe un saut d’inertie particulièrement marqué parmi les premières
+barres, ce qui indique qu’au-delà d’un certain nombre de classes, les
+fusions entraînent une perte importante d’homogénéité. Ce comportement
+suggère l’existence d’une structure naturelle des données en un nombre
+limité de groupes.
+
+Dans notre cas, la rupture observée est cohérente avec le choix d’une
+partition en deux classes, contrairement au nombre suggéré par l’analyse
+du dendrogramme. Ainsi, ce nombre de classes, soit 2, permet de capter
+l’essentiel de la variabilité des performances tout en conservant des
+groupes interprétables.
+
+**En conclusion:**
+
+Bien que la classification hiérarchique permette d’identifier une
+structure globale et d’estimer un nombre pertinent de groupes, elle
+reste essentiellement exploratoire et sensible aux premières fusions.
+Afin de confirmer et de stabiliser les regroupements obtenus, il est
+pertinent de compléter cette approche par une méthode de
+partitionnement, en particulier la méthode des k-means.
+
+La méthode des k-means, appliquée avec le même nombre de classes
+déterminé précédemment, permet de consolider la partition en minimisant
+l’inertie intra-classe et d’obtenir des groupes plus homogènes. Cette
+approche complémentaire offre ainsi une validation des résultats issus
+de la classification hiérarchique et facilite l’interprétation des
+profils de matchs associés à Michael Jordan et LeBron James.
+
+### Méthode de partitionnement : K-means
+
+C’est une méthode de classification par partitionnement : on cherche le
+meilleur partitionement d’un ensemble de n individus en K classes parmi
+tous les partitionnements possibles. Le nombre de classes K est fixé en
+amont, on ne cherche qu’\`a affecter les individus.
+
+Classifier les individus en K groupes signifie résumer l’information
+contenue dans les n données par K points. On cherche donc le meilleur
+résumé de nos données par K points : compression de l’information.
+
+**En théorie:**
+
+On cherche à minimiser l’inertie intra-classe (ou distorsion empirique)
+:
+
+$$
+\frac{1}{n}*\sum_{i=1}^{n}\min_{1≤k≤K}(x_i - c_k)^2
+$$
+
+où :
+
+-   $x_i$= individu $i$
+
+-   $c_k$= centre du cluster $k$
+
+Le nombre de clusters est déterminé à l’aide de la méthode du coude.
+
+```{r}
+# Coordonnées des individus sur les 2 premières composantes
+X_acp <- res.acp$ind$coord[, 1:2]
+
+set.seed(123)
+
+wss <- numeric(10)
+
+for (k in 1:10) {
+  wss[k] <- kmeans(X_acp, centers = k, nstart = 25)$tot.withinss
+}
+
+plot(1:10, wss, type = "b",
+     xlab = "Nombre de classes K",
+     ylab = "Inertie intra-classe",
+     main = "Choix du nombre de classes (méthode du coude)")
+
+```
+
+Interprétation:
+
+On cherche une cassure nette de l’inertie et après ce point, ajouter des
+classes n’apporte plus grand-chose.
+
+Le diagramme du coude représente l’évolution de l’inertie intra-classe
+en fonction du nombre de classes K. On observe une diminution très
+marquée de l’inertie entre K = 1 et K = 3, ce qui indique que l’ajout de
+classes améliore fortement l’homogénéité des groupes sur cet intervalle.
+À partir de K = 3, la diminution de l’inertie devient nettement plus
+progressive.
+
+Les gains apportés par l’ajout de classes supplémentaires sont alors
+marginaux, ce qui suggère que la structure principale des données est
+déjà capturée avec trois groupes. Ainsi, le point de cassure visible
+autour de K = 3 correspond au compromis optimal entre qualité de
+partition et complexité du modèle. Ce choix est cohérent avec les
+principes de la méthode du coude et permet d’éviter une sur-segmentation
+des données. C'est la moyenne de nos résultats prècedents.
+
+### Projection sur les 2 première composantes principales
+
+L’Analyse en Composantes Principales vise à résumer l’information
+contenue dans un jeu de données multidimensionnel en un nombre réduit de
+dimensions, appelées composantes principales, tout en conservant un
+maximum de variance.
+
+Dans notre étude, l’ACP montre que 4 composantes sont nécessaires pour
+expliquer plus de 70 % de la variance totale, cependant, la méthode des
+k-means a mis en évidence une structure pertinente en 3 classes. Il est
+donc légitime de projeter les données sur les 2 premières composantes
+car elles concentrent la plus grande part de variance, et surtout parce
+qu’elles permettent une représentation graphique lisible en 2D, comme vu
+en cours.
+
+Cette projection n’a pas vocation à restituer toute l’information, mais
+à illustrer visuellement la structure des groupes obtenus par le
+clustering.
+
+```{r}
+library(ggplot2)
+
+set.seed(123)
+km <- kmeans(X_acp, centers = 3, nstart = 25)
+
+
+df_plot <- data.frame(
+  Dim1 = X_acp[,1],
+  Dim2 = X_acp[,2],
+  cluster = factor(km$cluster),
+  joueur = all_players$Player   # Jordan / LeBron
+)
+
+ggplot(df_plot, aes(Dim1, Dim2, color = cluster, shape = joueur)) +
+  geom_point(size = 3) +
+  labs(title = "Classification k-means sur le plan ACP",
+       color = "Cluster",
+       shape = "Joueur") +
+  theme_minimal()
+
+```
+
+Interprétation:
+
+La projection des individus sur le plan factoriel de l’ACP, colorée
+selon les clusters issus du k-means, met en évidence une séparation
+claire et structurée des données en trois groupes distincts.
+
+Le cluster 1 (rouge) regroupe des matchs caractérisés par des valeurs
+élevées sur la seconde dimension, associée à des performances offensives
+plus complètes et une forte implication dans le jeu collectif.
+
+Le cluster 2 (vert) correspond à des performances situées à gauche sur
+l’axe principal, traduisant des profils de matchs plus spécifiques ou
+moins intenses sur le plan offensif.
+
+Le cluster 3 (bleu) regroupe des matchs situés à droite sur l’axe
+principal, caractérisés par un volume offensif élevé et un style de jeu
+plus orienté vers le scoring.
+
+On observe également que les matchs de Michael Jordan et de LeBron James
+se répartissent différemment au sein de ces clusters, ce qui confirme
+que les deux joueurs génèrent des profils statistiques distincts, en
+cohérence avec leurs styles de jeu respectifs.
+
+**En conclusion:**
+
+La classification par k-means met en évidence une structuration claire
+des données en trois groupes distincts, correspondant à des profils de
+performances homogènes. Le choix de K = 3 K=3, justifié par la méthode
+du coude, permet de capter l’essentiel de la variabilité tout en
+conservant une partition lisible et interprétable.
+
+La projection sur le plan de l’ACP montre que ces clusters sont bien
+séparés et qu’ils traduisent des styles de matchs différents, allant de
+performances très orientées scoring à des contributions plus équilibrées
+ou plus spécifiques. La répartition des matchs de Michael Jordan et de
+LeBron James au sein de ces groupes confirme l’existence de différences
+structurelles dans leurs styles de jeu.
+
+Ainsi, la méthode des k-means constitue un outil pertinent pour résumer
+et comparer les profils de performances, en offrant une vision
+synthétique et robuste des types de matchs observés dans les données.
+
+### Comparaison K-means et Ward
+
+Les deux méthodes conduisent à des résultats cohérents et
+complémentaires : La classification hiérarchique permet une exploration
+globale de la structure des données, sans fixer a priori le nombre de
+classes. Le dendrogramme et le diagramme d’inertie mettent en évidence
+une organisation naturelle des matchs en trois groupes principaux, (on
+fait la moyenne).
+
+La méthode des k-means, appliquée avec K = 3, confirme cette structure
+en fournissant une partition stable et facilement interprétable. Elle
+permet en outre une visualisation claire des groupes sur le plan de
+l’ACP. Alors que la méthode de Ward est particulièrement adaptée à
+l’analyse exploratoire, le k-means offre une classification finale plus
+robuste et directement exploitable pour l’interprétation des profils de
+matchs.
+
+Ainsi, le choix de K = 3 est justifié par la rupture observée dans le
+diagramme du coude, les sauts d’inertie identifiés dans la
+classification hiérarchique, la lisibilité et la cohérence des clusters
+obtenus sur le plan ACP, et la pertinence interprétative des profils de
+performances associés. Ce choix constitue un compromis optimal entre
+qualité statistique et interprétabilité des résultats.
+
+### Conclusion
+
+L’analyse de clustering réalisée à l’aide de la classification
+hiérarchique (méthode de Ward) et de la méthode des k-means met en
+évidence une structuration plus ou moins claire des performances des
+joueurs en profils de matchs distincts, indépendamment de toute
+information a priori sur l’appartenance aux joueurs. La classification
+hiérarchique permet d’abord une lecture exploratoire globale de la
+structure des données. Le dendrogramme et le diagramme d’inertie
+montrent des sauts d’inertie marqués, suggérant l’existence de 3 groupes
+naturels. La méthode de Ward, en minimisant la variance intra-classe,
+produit des groupes compacts et bien séparés, ce qui confirme que les
+matchs ne sont pas distribués de manière aléatoire mais s’organisent
+autour de styles de performances cohérents.
+
+La méthode des k-means, appliquée avec K = 3 (choix confirmé par la
+méthode du coude), affine cette partition. La projection des clusters
+sur le plan factoriel de l’ACP montre une bonne séparation des groupes,
+chacun correspondant à un type de match caractérisé par des combinaisons
+différentes de scoring, d’efficacité et de contribution collective. La
+présence conjointe de matchs de Jordan et de LeBron dans certains
+clusters, mais avec des répartitions différentes, souligne que les deux
+joueurs peuvent produire des performances de même nature, tout en ne les
+mobilisant pas avec la même fréquence.
+
+Dans le contexte de la comparaison des styles de jeu, ces résultats
+confirment que Michael Jordan est davantage associé à des profils de
+matchs fortement orientés vers le scoring individuel. LeBron James
+apparaît plus fréquemment dans des clusters traduisant une contribution
+plus polyvalente, combinant points, création et efficacité globale. En
+conclusion, le clustering non supervisé complète efficacement l’ACP et
+les analyses statistiques précédentes. Il permet de typologiser les
+performances, de mettre en évidence des styles de matchs récurrents, et
+de renforcer l’interprétation globale selon laquelle Jordan et LeBron
+incarnent deux formes d’excellence différentes, mais comparables, du jeu
+offensif en NBA.
+
+# Conclusion Générale
+
+## Conclusion des analyses
+
+L’objectif de ce projet était d’analyser et de comparer les performances
+et les styles de jeu de Michael Jordan et LeBron James à partir de
+données statistiques issues de l’ensemble de leur carrière, saisons
+régulières et playoffs confondus. Pour ce faire, une approche
+statistique complète et progressive a été mise en œuvre, combinant
+analyses descriptives, exploratoires et explicatives. Les analyses
+univariées ont permis de décrire les distributions des principales
+variables de performance (points, passes décisives, efficacité au tir,
+etc.) et de mettre en évidence la régularité, la dispersion et les
+valeurs extrêmes propres à chaque joueur. Elles montrent notamment que
+Jordan se distingue par un scoring moyen plus élevé, tandis que LeBron
+présente une production plus étalée mais très régulière sur une carrière
+plus longue.
+
+Les analyses bivariées ont ensuite permis d’explorer les relations entre
+variables, en particulier entre le temps de jeu, l’efficacité et la
+production offensive. Ces analyses ont mis en évidence des différences
+de rôle : Jordan apparaît davantage centré sur la finition, tandis que
+LeBron combine scoring et création du jeu.
+
+L’analyse en composantes principales (ACP) a permis de synthétiser
+l’information contenue dans plusieurs variables corrélées et de faire
+apparaître les axes majeurs de structuration des performances. Les
+premières composantes opposent notamment efficacité offensive,
+polyvalence et volume de jeu, et mettent en évidence des profils de
+matchs distincts.
+
+Ces résultats ont été approfondis à l’aide de méthodes de classification
+non supervisée, en particulier la classification hiérarchique (méthode
+de Ward) et la méthode des k-means. Ces approches ont permis
+d’identifier des groupes homogènes de matchs correspondant à différents
+types de performances (matchs dominés par le scoring, matchs plus
+polyvalents, matchs de moindre impact). Le choix de trois classes
+apparaît pertinent au regard des critères d’inertie et de la cohérence
+interprétative, et illustre des styles de contribution différents entre
+Jordan et LeBron.
+
+Enfin, l’analyse multivariée par régression linéaire a permis de
+quantifier l’impact propre de plusieurs variables sur le scoring. Les
+modèles montrent que, pour Jordan, le nombre de points dépend
+principalement du temps de jeu et de l’efficacité au tir, tandis que
+pour LeBron, le scoring s’inscrit dans une contribution plus globale
+intégrant rebonds, passes et tir à trois points. Les graphiques
+diagnostiques confirment la validité globale des modèles.
+
+Dans l’ensemble, ces analyses convergent vers une conclusion cohérente :
+Michael Jordan incarne un scoreur d’exception, focalisé sur la finition
+et l’efficacité, tandis que LeBron James se distingue par un jeu plus
+polyvalent et collectif, reflet de l’évolution du basket moderne.
+
+## Limites de nos analyses
+
+Malgré la richesse des analyses réalisées, plusieurs limites doivent
+être soulignées.
+
+### Valeurs manquantes (NA)
+
+Certaines variables, notamment le pourcentage à trois points,
+contiennent un nombre important de valeurs manquantes, en particulier
+pour Michael Jordan. Ces NA ne correspondent pas à des échecs, mais à
+des tentatives inexistantes ou à l’absence de la ligne à trois points
+sur certaines périodes. Leur suppression dans les analyses multivariées
+entraîne une perte d’observations et peut réduire la comparabilité
+directe entre les joueurs.
+
+### Évolution du jeu et du contexte
+
+Jordan et LeBron évoluent dans des contextes historiques très
+différents. Le jeu moderne accorde une place centrale au tir à trois
+points, à la polyvalence et au rythme élevé, ce qui favorise certaines
+statistiques chez LeBron. À l’inverse, Jordan évoluait dans une NBA plus
+physique et moins orientée vers le tir extérieur. Ces différences
+structurelles limitent une comparaison strictement quantitative.
+
+### Hypothèses des modèles statistiques
+
+Les modèles linéaires reposent sur des hypothèses (linéarité, normalité
+des résidus, homoscédasticité) qui sont globalement vérifiées mais
+jamais parfaitement respectées, en particulier en présence de
+performances extrêmes. De plus, des phénomènes de colinéarité
+potentielle entre certaines variables (temps de jeu, scoring,
+efficacité) peuvent influencer l’interprétation des coefficients.
+
+### Choix des variables
+
+Les analyses reposent sur des statistiques par match, sans prise en
+compte de facteurs contextuels importants tels que : le rôle exact dans
+l’équipe, le niveau de l’adversaire, l’importance du match, ou la
+fatigue accumulée au cours de la saison. Une analyse plus fine pourrait
+intégrer ces dimensions ou distinguer plus précisément saison régulière
+et playoffs.
+
+## Conclusion finale : qui est le meilleur joueur ?
+
+À l’issue de l’ensemble des analyses statistiques réalisées, il apparaît
+qu’aucune réponse unique et absolue ne permet de désigner le « meilleur
+joueur » entre Michael Jordan et LeBron James. Les résultats mettent en
+évidence deux formes distinctes d’excellence. Michael Jordan se
+distingue par une domination offensive exceptionnelle, une efficacité au
+tir remarquable et une forte concentration de performances de très haut
+niveau, ce qui confirme son statut de scoreur pur et décisif. À
+l’inverse, LeBron James incarne un joueur plus complet et polyvalent,
+combinant scoring, création du jeu, rebonds et longévité sur une
+carrière nettement plus longue.
+
+*Lien d'un extrait du film Bad Teacher:*
+
+[https://www.youtube.com/watch?v=niWI4GHNDbA](https://www.youtube.com/watch?v=niWI4GHNDbA%22)
+
+Ces conclusions rejoignent celles souvent évoquées dans le débat
+médiatique et culturel, notamment dans le film *Bad Teacher (2011)*, où
+l’opposition entre Jordan et LeBron ne vise pas à désigner un vainqueur
+unique, mais à souligner deux styles de grandeur différents. Ainsi, si
+Jordan peut être considéré comme le joueur le plus dominant sur un
+match, LeBron apparaît comme le joueur le plus complet et adaptable sur
+l’ensemble d’une carrière. La statistique ne tranche donc pas
+définitivement le débat, mais elle permet d’en proposer une lecture
+objective et nuancée, en accord avec les analyses sportives
+contemporaines.
