@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambrine IRBOUH | Portfolio</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #1e293b;
+            line-height: 1.7;
+        }
+
+        header {
+            background: #14243c;
+            color: white;
+            text-align: center;
+            padding: 75px 20px;
+        }
+
+        header h1 {
+            font-size: 45px;
+            margin: 0;
+        }
+
+        header p {
+            color: #dbeafe;
+            font-size: 18px;
+        }
+
+        nav {
+            background: #203653;
+            text-align: center;
+            padding: 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            display: inline-block;
+        }
+
+        nav a:hover {
+            color: #93c5fd;
+        }
+
+        section {
+            max-width: 1150px;
+            margin: auto;
+            padding: 45px 25px;
+        }
+
+        h2 {
+            color: #14243c;
+            font-size: 30px;
+            border-bottom: 3px solid #2563eb;
+            padding-bottom: 10px;
+        }
+
+        .projects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 25px;
+        }
+
+        .project {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border-top: 5px solid #2563eb;
+            box-shadow: 0 4px 15px #0000000d;
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .project:hover {
+            transform: translateY(-5px);
+        }
+
+        .category {
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .project h3 {
+            font-size: 22px;
+            line-height: 1.4;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #e8efff;
+            color: #1d4ed8;
+            padding: 4px 10px;
+            margin: 3px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 10px 17px;
+            margin-top: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+
+        .links {
+            margin-top: auto;
+            padding-top: 15px;
+        }
+
+        footer {
+            background: #14243c;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 32px;
+            }
+
+            nav a {
+                margin: 5px 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Ambrine IRBOUH</h1>
+    <p>Étudiante en Master 2 ISIFAR</p>
+    <p>Statistiques | Data Science | Finance quantitative</p>
+    <a class="button" href="#projets">Découvrir mes projets</a>
+</header>
+
+<nav>
+    <a href="#presentation">À propos</a>
+    <a href="#competences">Compétences</a>
+    <a href="#projets">Mes projets</a>
+</nav>
+
+<section id="presentation">
+    <h2>À propos de moi</h2>
+
+    <p>
+        Étudiante en Master ISIFAR à l'Université Paris Cité,
+        je m'intéresse aux statistiques, à l'analyse de données,
+        à la modélisation mathématique et à la finance quantitative.
+    </p>
+
+    <p>
+        Ce portfolio présente les projets universitaires que
+        j'ai réalisés au cours de ma formation, ainsi que les
+        méthodes et les outils mobilisés.
+    </p>
+</section>
+
+<section id="competences">
+    <h2>Mes compétences</h2>
+
+    <span class="tag">Python</span>
+    <span class="tag">R</span>
+    <span class="tag">R Markdown</span>
+    <span class="tag">Analyse de données</span>
+    <span class="tag">Statistiques</span>
+    <span class="tag">Probabilités</span>
+    <span class="tag">Machine Learning</span>
+    <span class="tag">Finance quantitative</span>
+    <span class="tag">Modélisation stochastique</span>
+    <span class="tag">Visualisation de données</span>
+</section>
+
+<section id="projets">
+    <h2>Mes projets universitaires</h2>
+
+    <div class="projects">
+
+        <article class="project">
+            <span class="category">Finance quantitative</span>
+
+            <h3>Interest Rate and Term Structure Modeling</h3>
+
+            <p>
+                Étude de la modélisation des taux d'intérêt
+                en temps discret et de la valorisation
+                des produits dérivés de taux.
+            </p>
+
+            <p>
+                Construction d'un modèle forward multinomial
+                et valorisation d'un caplet par récurrence arrière.
+            </p>
+
+            <div>
+                <span class="tag">Python</span>
+                <span class="tag">Pricing</span>
+                <span class="tag">Modèles stochastiques</span>
+            </div>
+
+            <div class="links">
+                <a class="button" href="taux-interet.pdf" target="_blank" rel="noopener">
+                    Consulter le rapport PDF
+                </a>
+            </div>
+        </article>
+
+        <article class="project">
+            <span class="category">Data Analysis</span>
+
+            <h3>Michael Jordan vs LeBron James</h3>
+
+            <p>
+                Analyse statistique comparative des performances
+                de Michael Jordan et LeBron James à partir
+                de données sportives.
+            </p>
+
+            <p>
+                Exploration, visualisation et interprétation
+                statistique des données avec R.
+            </p>
+
+            <div>
+                <span class="tag">R</span>
+                <span class="tag">R Markdown</span>
+                <span class="tag">Statistiques</span>
+            </div>
+
+            <div class="links">
+                <a class="button" href="NBA.html" target="_blank" rel="noopener">
+                    Consulter l'analyse
+                </a>
+
+                <a class="button" href="NBA.%20Rmd" download>
+                    Télécharger le code source
+                </a>
+            </div>
+        </article>
+
+        <article class="project">
+            <span class="category">Machine Learning</span>
+
+            <h3>DBSCAN : clustering par densité</h3>
+
+            <p>
+                Étude comparative de DBSCAN, k-means, CLARANS
+                et des mélanges gaussiens sur des données
+                simulées et des données réelles.
+            </p>
+
+            <p>
+                Sur une base simulée de 5 000 points,
+                DBSCAN obtient un indice de Rand ajusté
+                de 0,943. Une application aux données Pokémon Go
+                complète l'étude.
+            </p>
+
+            <div>
+                <span class="tag">R</span>
+                <span class="tag">DBSCAN</span>
+                <span class="tag">Clustering</span>
+                <span class="tag">Apprentissage non supervisé</span>
+            </div>
+
+            <div class="links">
+                <a class="button" href="DBSCAN.pdf" target="_blank" rel="noopener">
+                    Consulter le rapport PDF
+                </a>
+            </div>
+        </article>
+
+    </div>
+</section>
+
+<footer>
+    <p>© 2026 Ambrine IRBOUH — Portfolio professionnel</p>
+</footer>
+
+</body>
+</html>
